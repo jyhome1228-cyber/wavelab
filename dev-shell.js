@@ -3,7 +3,7 @@ const isDemoPath=location.pathname.includes('/demo/');
 const isActive=(url)=>current===url;
 const solutionPages=['system-solutions.html','solution-solodesk.html','solution-b2b-inquiry.html','solution-company-cms.html','solution-client-portal.html','solution-booking-os.html','solution-vendor-desk.html','solution-membership-admin.html','solution-support-desk.html','solution-project-room.html','solution-quote-flow.html'];
 const solutionsActive=solutionPages.includes(current)||isDemoPath;
-const logo='<img src="aesost-logo-dark.svg?v=20260921-4" alt="AESOST TECHNOLOGY">';
+const logo='<img src="aesost-logo-dark.svg?v=20260921-4" alt="AESOST">';
 const activeAttr=(url)=>isActive(url)?' aria-current="page"':'';
 function ensureScript(src,id){if(document.getElementById(id))return;const script=document.createElement('script');script.src=src;script.defer=true;script.id=id;document.head.appendChild(script)}
 
@@ -73,30 +73,8 @@ const solutionFitCopy={
   'solution-quote-flow.html':{title:'견적과 제안서가 만들어지는 방식부터 맞춥니다.',body:'회사별 단가표, 할인 규칙, VAT, 내부 결재선, 버전 관리와 고객 승인 과정이 모두 다릅니다. 현재 견적 작성과 승인 흐름을 먼저 확인한 뒤 항목 구성, 자동 계산, 발송과 계약 연결 구조를 실제 영업 방식에 맞춰 설계합니다.',points:['단가·할인','내부 결재','발송·승인']}
 };
 
-const headerMarkup=`<div class="shell dev-header-inner">
-  <a class="dev-brand" href="index.html" aria-label="AESOST TECHNOLOGY 홈">${logo}</a>
-  <nav class="dev-nav" aria-label="주요 메뉴">
-    <a href="about.html" class="${isActive('about.html')?'is-active':''}"${activeAttr('about.html')}>에이소스트</a>
-    <a href="services.html" class="${isActive('services.html')?'is-active':''}"${activeAttr('services.html')}>서비스</a>
-    <a href="system-solutions.html" class="${solutionsActive?'is-active':''}"${solutionsActive?' aria-current="page"':''}>솔루션</a>
-    <a href="works.html" class="${isActive('works.html')?'is-active':''}"${activeAttr('works.html')}>포트폴리오</a>
-    <a href="technology.html" class="${isActive('technology.html')?'is-active':''}"${activeAttr('technology.html')}>기술</a>
-  </nav>
-  <a class="dev-contact" href="request.html"${activeAttr('request.html')}>CONTACT ↗</a>
-  <button class="dev-menu" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="aesost-mobile-nav" data-dev-menu><span></span><span></span></button>
-</div>
-<nav class="dev-mobile-nav" id="aesost-mobile-nav" data-dev-mobile aria-label="모바일 메뉴">
-  <a href="about.html"${activeAttr('about.html')}><span>에이소스트</span><span aria-hidden="true">↗</span></a>
-  <a href="services.html"${activeAttr('services.html')}><span>서비스</span><span aria-hidden="true">↗</span></a>
-  <a href="system-solutions.html"${solutionsActive?' aria-current="page"':''}><span>솔루션</span><span aria-hidden="true">↗</span></a>
-  <a href="works.html"${activeAttr('works.html')}><span>포트폴리오</span><span aria-hidden="true">↗</span></a>
-  <a href="technology.html"${activeAttr('technology.html')}><span>기술</span><span aria-hidden="true">↗</span></a>
-  <a href="request.html"${activeAttr('request.html')}><span>CONTACT</span><span aria-hidden="true">↗</span></a>
-</nav>`;
-
-const footerSystem=items.map(([,title,product,url])=>`<a href="${url}">${title.replace(' 시스템','')} · ${product} ↗</a>`).join('');
-const footerMarkup=`<div class="shell"><div class="dev-custom-build"><span>CUSTOM DEVELOPMENT</span><div><strong>각 기업·브랜드에 맞춰 기능부터 디자인, 레이아웃과 콘텐츠 구조까지 커스터마이징해 개발합니다.</strong><p>AESOST TECHNOLOGY는 정해진 템플릿을 그대로 적용하지 않습니다. 실제 업무 방식, 필요한 기능, 브랜드의 시각 언어와 운영 방식을 확인한 뒤 웹사이트와 시스템 구조를 함께 설계합니다.</p></div></div><div class="footer-top"><div><a class="footer-brand" href="index.html" aria-label="AESOST TECHNOLOGY 홈">${logo}</a><p class="footer-intro">회사 홈페이지부터 맞춤형 업무 시스템까지. AESOST TECHNOLOGY는 필요한 디지털 환경을 기획·디자인·개발하고 실제 운영까지 연결합니다.</p></div><div class="footer-col"><h4>MENU</h4><a href="about.html">About</a><a href="services.html">Services</a><a href="system-solutions.html">System Solutions</a><a href="works.html">Works</a><a href="technology.html">Technology</a></div><div class="footer-col"><h4>SYSTEM</h4>${footerSystem}</div></div><div class="footer-bottom"><span>COMPANY WEBSITE · BUSINESS SYSTEM · PLATFORM</span><span>© 2026 AESOST TECHNOLOGY. SEOUL, KOREA.</span></div></div>`;
-
+const headerMarkup=`<div class="shell dev-header-inner"><a class="dev-brand" href="index.html" aria-label="AESOST 홈">${logo}</a><nav class="dev-nav" aria-label="주요 메뉴"><a href="index.html#about">에이소스트</a><a href="index.html#design">디자인</a><a href="index.html#sample">샘플</a><a href="index.html#production">인쇄·제작</a><a href="index.html#class">클래스</a></nav><a class="dev-contact" href="index.html#contact">CONTACT</a><button class="dev-menu" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="aesost-mobile-nav" data-dev-menu><span></span><span></span></button></div><nav class="dev-mobile-nav" id="aesost-mobile-nav" data-dev-mobile aria-label="모바일 메뉴"><a href="index.html#about">에이소스트</a><a href="index.html#design">디자인</a><a href="index.html#sample">샘플</a><a href="index.html#production">인쇄·제작</a><a href="index.html#class">클래스</a><a href="index.html#contact">문의하기</a></nav>`;
+const footerMarkup=`<div class="shell"><div class="footer-top"><div><a class="footer-brand" href="index.html" aria-label="AESOST 홈">${logo}</a><p class="footer-intro">패키지디자인부터 샘플, 인쇄 및 제작, 실무 교육까지.</p></div><div class="footer-col"><h4>MENU</h4><a href="index.html#about">에이소스트</a><a href="index.html#design">디자인</a><a href="index.html#sample">샘플</a><a href="index.html#production">인쇄·제작</a><a href="index.html#class">클래스</a></div><div class="footer-col"><h4>CONTACT</h4><a href="index.html#contact">프로젝트 문의</a></div></div><div class="footer-bottom"><span>PACKAGING DESIGN &amp; PRODUCTION</span><span>© 2026 AESOST.</span></div></div>`;
 document.querySelectorAll('[data-dev-header]').forEach(el=>el.innerHTML=headerMarkup);
 document.querySelectorAll('[data-dev-footer]').forEach(el=>el.innerHTML=footerMarkup);
 
