@@ -7,3 +7,5 @@ Disallow: /login.html
 Disallow: /demo/
 
 Sitemap: https://aesost.com/sitemap.xml
+
+# Search crawlers including OAI-SearchBot inherit the public access rules unless separately configured.

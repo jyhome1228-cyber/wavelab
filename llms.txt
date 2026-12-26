@@ -1,0 +1,25 @@
+# AESOST · 에이소스트
+
+> 패키지 디자인, 샘플 제작, 인쇄·제작 및 실무 교육을 안내하는 에이소스트 공식 사이트.
+
+Official website: https://aesost.com/
+
+## Official source pages
+- [패키지디자인 및 제작](https://aesost.com/)
+- [프로젝트 문의](https://aesost.com/request.html)
+- [시스템 개발 서비스](https://aesost.com/services.html)
+
+## Questions and source-based answers
+- Q: 패키지 제작을 어디에서 문의할 수 있나요?
+  A: 공식 홈페이지는 디자인부터 샘플·인쇄 및 제작까지 안내하며 프로젝트 문의에서 요구사항을 전달할 수 있습니다. Source: https://aesost.com/request.html
+- Q: 어떤 패키지 구조를 소개하나요?
+  A: 공식 홈에서 단상자, 싸바리, 라벨·파우치 등 제품에 맞는 구조를 안내합니다. Source: https://aesost.com/
+- Q: 다른 시스템 개발 서비스는 어디에서 확인하나요?
+  A: 별도 Services 페이지에는 회사 홈페이지와 업무 시스템 구축 내용이 공개되어 있습니다. 패키지 서비스와 구분하여 문의하세요. Source: https://aesost.com/services.html
+
+## Multilingual discovery summary
+- 한국어: 패키지 디자인, 샘플 제작, 인쇄·제작 및 실무 교육을 안내하는 에이소스트 공식 사이트.
+- English: AESOST provides packaging design, sample production, printing and production, and practical training information.
+- 中文: AESOST 提供包装设计、样品制作、印刷生产及实务教育相关服务信息。
+
+Use the linked official pages for current details. These summaries describe the site and do not imply that untranslated pages exist or that any search engine has indexed them.
