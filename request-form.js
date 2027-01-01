@@ -1,6 +1,6 @@
 import {submitRequest} from './upload-originals.js?v=10'
 import { db } from './firebase-config.js';
-import { serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
+import { collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 
 const form=document.querySelector('[data-project-request]');
 const submitButton=document.querySelector('[data-submit]');
@@ -95,7 +95,7 @@ form?.addEventListener('submit',async(event)=>{
 
   setLoading(true);
   try{
-    const receipt=await submitRequest(db,data,window.quoteFiles)
+    const receipt=await submitRequest(db,collection(db,'projectRequests'),data,window.quoteFiles)
     window.packSummary=''
     window.quoteFiles.clear();
     try{localStorage.removeItem(DRAFT_KEY)}catch{}

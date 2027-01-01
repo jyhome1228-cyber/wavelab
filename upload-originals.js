@@ -1,4 +1,4 @@
-import {Bytes,doc,collection,writeBatch} from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js'
+import {Bytes,doc,writeBatch} from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js'
 
 // Originals stay inside the same admin-only read boundary. The visible
 // request is committed with the last batch so partial uploads never appear.
@@ -8,9 +8,9 @@ async function digest(file){
  const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
 }
-export async function submitRequest(db,data,attachments){
+export async function submitRequest(db,requests,data,attachments){
  const {files,preview}=attachments.lock()
- const requests=collection(db,'projectRequests'),receipt=doc(requests)
+ const receipt=doc(requests)
  const types=data.projectTypes.slice(),idx=Math.max(0,types.findIndex(v=>['인쇄·양산','샘플제작'].includes(v)))
  const job={version:2,label:types[idx],artwork:[],spec:window.packSummary||''}
  if(preview)job.preview={solid:await bytes(preview.solid),plan:await bytes(preview.plan),yaw:preview.yaw}
