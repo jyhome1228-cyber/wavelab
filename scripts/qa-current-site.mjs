@@ -41,7 +41,7 @@ for(const file of lightPaintPages){
   html=ensureHeadTag(html,'aesost-critical-light',criticalStyle);
   html=ensureHeadTag(html,'aesost-header-responsive',responsiveHeaderStyle);
   for(const [id,href] of sharedStyles)html=ensureHeadTag(html,`id="${id}"`,`<link id="${id}" rel="stylesheet" href="${href}">`);
-  html=html.replace(/dev-shell\.js\?v=[^'"\s<]+/g,'dev-shell.js?v=20260921-7');
+  html=html.replace(/dev-shell\.js\?v=[^'"\s<]+/g,'dev-shell.js?v=20270101-3');
 
   if(file==='404.html'){
     html=html.replace(/<title>[\s\S]*?<\/title>/i,'<title>Page Not Found | AESOST TECHNOLOGY</title>');
@@ -169,3 +169,7 @@ if(errors.length){
   process.exit(1);
 }
 console.log(`QA hardened ${pages.length} public pages plus login/404: light first paint, preloaded shared styles, Technology SEO, sitemap, script scope, tablet navigation, local refs, and stale-route cleanup.`);
+const catalogUrls = ['portfolio.html','paper.html','package.html',...fs.readdirSync(root).filter(f=>/^work-[\w-]+\.html$/.test(f))];
+const catalogMap=path.join(root,'sitemap.xml');
+const xml=fs.readFileSync(catalogMap,'utf8');
+fs.writeFileSync(catalogMap,xml.replace('</urlset>',catalogUrls.filter(f=>!xml.includes('/'+f+'</loc>')).map(f=>'<url><loc>https://aesost.com/'+f+'</loc></url>').join('\n')+'\n</urlset>'));

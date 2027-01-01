@@ -41,9 +41,17 @@ for(const sheet of ['aesost-manyfast-final.css','light-theme.css','packaging.css
   if(!packagingHome.includes(sheet)||!fs.existsSync(path.join(root,sheet)))errors.push('Missing home stylesheet '+sheet);
 }
 if(!shell.includes('aesost-manyfast-final.css')||!shell.includes('solutionFitCopy'))errors.push('Missing shared style or solution content');
-for(const id of ['about','portfolio','package','paper','process','magazine','class','contact']){
+for(const id of ['about','process','magazine','class','contact']){
   if(!shell.includes('index.html#'+id+'"')||!packagingHome.includes('id="'+id+'"'))errors.push('Missing packaging navigation target '+id);
 }
+for (const name of ['portfolio','package','paper']) {
+ const file=name+'.html';
+ if (!shell.includes('href="'+file+'"')||!packagingHome.includes('href="'+file+'"')) errors.push('Missing navigation '+name);
+ checkLocalRefs(file,fs.readFileSync(path.join(root,file),'utf8'));
+}
+const cards=[...fs.readFileSync(path.join(root,'portfolio.html'),'utf8').matchAll(/href="(work-[\w-]+\.html)"/g)].map(m=>m[1]);
+if(new Set(cards).size<103)errors.push('Missing portfolio projects');
+for(const file of cards)checkLocalRefs(file,fs.readFileSync(path.join(root,file),'utf8'));
 const packagingImages=new Set([...packagingHome.matchAll(/src="(works\/[\w-]+\.webp)"/g)].map(m=>m[1]));
 if(packagingImages.size<9)errors.push('Expected nine distinct portfolio images');
 for(const img of packagingImages)if(!fs.existsSync(path.join(root,img)))errors.push('Missing '+img);
