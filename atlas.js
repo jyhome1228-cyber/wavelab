@@ -107,8 +107,12 @@ for(const card of document.querySelectorAll('.models details')){
  modal.showModal()
  };
 }
-for(const img of document.querySelectorAll('.stock img')){
- function failed(){img.hidden=true;img.parentElement.classList.add('unavailable')}
+const alternatives={"4":[["https://recycledpapercompany.co.uk/cdn/shop/files/13_39d991f2-732b-42b1-be89-11d5f5e2124f.jpg?v=1708424913","https://recycledpapercompany.co.uk/cdn/shop/files/13_39d991f2-732b-42b1-be89-11d5f5e2124f.jpg?v=1708424913"],["https://img.kwcdn.com/product/open/4fe9d617ee8643ddadc5ce1a8235e94a-goods.jpeg","https://www.temu.com/dk-en/-sheets-a4-300gsm-heavyweight--paper-dark-brown-premium-durable-paper-for-arts-crafts-drawing-diy-projects-gift-wrapping-29-69x21-01-7-x8-3-paper-craft-drawing-surface--sturdy--professionals-scrapbooking-material-rustic-texture-artists-and-designers-g-601101902434688.html"]],"8":[["https://www.diypack.com/app_themes/DIYPack/assets/img/materials/BFlute.png","https://www.diypack.com/corrugated-materials"],["https://loadeddice.cafe24.com/web/upload/NNEditor/20200205/%EB%B0%95%EC%8A%A4%20%EA%B3%A8%20%EB%91%90%EA%BB%98_shop1_110051.png","https://m.jaynpack.com/product/%EA%B3%A8%ED%8C%90%EC%A7%80%EB%B0%95%EC%8A%A4-%EB%AC%B8%EC%9D%98/611/"]],"9":[["https://gigaplus.makeshop.jp/oobanmaster/long/panel-danboard.jpg","https://ooban-master.com/view/page/101"],["https://pub-e6d3ba74d7cb475dab72d5b44f97494b.r2.dev/categories/corrugated-boxes/printing/detail-shot-1774489392959-cqolqfgnzir.webp","https://www.cubitpackaging.com/categories/corrugated-boxes"]]};
+for(const [i,img] of document.querySelectorAll('.stock img').entries()){
+ function failed(){
+ const src=alternatives[i]?.shift();
+ if(src){img.parentElement.href=src[1];img.src=src[0];return}
+ img.hidden=true;img.parentElement.classList.add('unavailable')}
  img.addEventListener('error',failed);
  if(img.complete&&!img.naturalWidth)failed()
 }
