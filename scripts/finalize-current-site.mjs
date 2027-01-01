@@ -18,7 +18,7 @@ for(const file of pages){
   const full=path.join(root,file);
   if(!fs.existsSync(full))continue;
   let html=fs.readFileSync(full,'utf8');
-  html=html.replace(/dev-shell\.js\?v=[^'"\s<]+/g,'dev-shell.js?v=20260921-5');
+  html=html.replace(/dev-shell\.js\?v=[^'"\s<]+/g,'dev-shell.js?v=20270101-2');
   fs.writeFileSync(full,html);
 }
 
