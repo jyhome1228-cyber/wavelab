@@ -16,3 +16,17 @@
 .finish .links{display:flex;gap:24px;flex-wrap:wrap;margin-top:22px;color:#6249da}
 .finish .shelf .notice{font-size:14px}
 @media(max-width:650px){.finish .samples{gap:10px}.samples select{font-size:15px;padding:10px 4px}.finish .samples p{font-size:14px!important;line-height:1.55!important}.finish .notes{grid-template-columns:1fr}.lightbar{gap:8px;padding:12px;font-size:14px}.assembly button.play{font-size:14px;padding:10px}.assembly .transport{gap:8px}}
+.samples figure{margin:0 0 10px}
+.samples .zoomPhoto{display:block;position:relative;padding:0;width:100%;border:0;background:#f3f1fb;cursor:zoom-in}
+.samples .zoomPhoto[hidden]{display:none}
+.samples .zoomPhoto img{display:block;width:100%;aspect-ratio:1.65;object-fit:cover}
+.zoomPhoto span{position:absolute;bottom:0;right:0;background:#271951db;color:white;font-size:13px;padding:6px 10px}
+.samples figcaption{margin-top:6px;font-size:13px;color:#5741be}
+.samples figcaption a{text-decoration:underline;text-underline-offset:3px}
+.finish .detailPhoto{width:min(780px,94vw);padding:18px;border:0;max-height:94dvh}
+.detailPhoto::backdrop{background:rgba(17,12,33,.62)}
+.detailPhoto header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.detailPhoto header button{font:inherit;background:#664af0;color:white;border:0;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.detailPhoto img{display:block;width:100%;max-height:62dvh;object-fit:contain}
+.detailPhoto p{margin:12px 0 0}
+@media(max-width:650px){.samples .zoomPhoto img{aspect-ratio:1.24}.zoomPhoto span{font-size:11px;padding:4px 6px}}

@@ -43,9 +43,49 @@ function render(card){
  }
  ctx.putImageData(img,0,0)
 }
+const photos=[
+  "https://www.moo.com/dam/jcr:6f3de82d-4519-4d65-acf7-00d2efdef462/CP-0113-TR-752x564Gold-Foil.jpg",
+  "https://www.moo.com/dam/jcr:0e520fb1-8084-4062-9d1a-45ba085e13a8/CP-0113-TR-752x564-Silver-Foil.jpg",
+  "https://printninja.com/wp-content/uploads/2019/03/Emboss.jpg",
+  "https://www.elegantepress.com/wp-content/uploads/2022/06/square-business-card-with-blind-deboss4.jpg",
+  "https://www.moo.com/dam/jcr:bd6dcc0a-8f64-4719-b0d0-b7c90ff096d3/CP-0113-TR-752x564-Spot-Gloss.jpg",
+  "https://www.qinprinting.com/wp-content/uploads/2025/06/matte-lamination-effect.webp",
+  "https://www.qinprinting.com/wp-content/uploads/2025/06/gloss-lamination-effect.webp",
+  "https://www.qinprinting.com/wp-content/uploads/2025/03/Offset-Paper-effect.webp"
+]
+const sources=[
+ ['MOO','https://www.moo.com/us/business-cards/finishes'],
+ ['PrintNinja','https://printninja.com/custom-packaging/specialty-options/'],
+ ['Elegante Press','https://www.elegantepress.com/portfolio/business-cards-with-blind-deboss/'],
+ ['QinPrinting','https://www.qinprinting.com/laminated-book-printing/']
+]
+const details=['사선 위 금빛 반사','격자 선에 비친 은빛','흰 종이에 솟은 글자','종이에 눌린 기호의 그림자','글자에만 맺힌 광택','표지에 퍼진 빛','표지 위 선명한 반사','오프셋지에 인쇄한 색상']
+const zoom=document.createElement('dialog')
+zoom.className='detailPhoto'
+zoom.innerHTML='<header><strong></strong><button type="button">닫기</button></header><img referrerpolicy="no-referrer" alt=""><p></p>'
+document.body.append(zoom)
+zoom.querySelector('button').onclick=()=>zoom.close()
 cards.forEach((card,i)=>{
+ const figure=document.createElement('figure')
+ figure.innerHTML='<button class="zoomPhoto" type="button"><img referrerpolicy="no-referrer" alt=""><span>실물 확대</span></button><figcaption><a target="_blank" rel="noopener noreferrer"></a></figcaption>'
+ card.querySelector('p').before(figure)
+ const photo=figure.querySelector('img'),btn=figure.querySelector('button'),link=figure.querySelector('a')
+ photo.onerror=()=>{btn.hidden=true;link.textContent="원본 사진 보기 · "+link.dataset.source}
+ photo.onload=()=>{btn.hidden=false;link.textContent=link.dataset.source}
+ function sample(m){
+ const [credit,href]=sources[[0,0,1,2,0,3,3,3][m]]
+ link.href=href;link.dataset.source=credit;link.textContent=credit
+ photo.alt=modes[m][0]+' · '+details[m];photo.src=photos[m]
+ btn.setAttribute('aria-label',photo.alt+' 사진 확대')
+ btn.onclick=()=>{
+ zoom.querySelector('strong').textContent=modes[m][0]+' · '+credit
+ zoom.querySelector('img').src=photo.src;zoom.querySelector('img').alt=photo.alt
+ zoom.querySelector('p').textContent=details[m];zoom.showModal()
+ }
+ }
+
  const s=card.querySelector('select');modes.forEach(([name])=>s.add(new Option(name,name)))
- s.selectedIndex=i?4:0;s.onchange=()=>{card.querySelector('p').textContent=modes[s.selectedIndex][1];render(card)};s.onchange()
+ s.selectedIndex=i?4:0;s.onchange=()=>{sample(s.selectedIndex);card.querySelector('p').textContent=modes[s.selectedIndex][1];render(card)};s.onchange()
 })
 let frame;light.oninput=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>cards.forEach(render))}
 document.querySelector('.lightbar button').onclick=()=>{light.value=0;light.oninput()}
