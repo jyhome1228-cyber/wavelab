@@ -112,7 +112,7 @@ function draw(ctx,net,t,yaw){
  return ordered(back).concat(root,ordered(front))
  }
  let all=faces.flatMap(f=>f.pts),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),W=Math.max(...xs)-x,H=Math.max(...ys)-y,k=Math.min(990/W,670/H)
- ctx.clearRect(0,0,1200,800);ctx.save();ctx.translate(600-(x+W/2)*k,400-(y+H/2)*k);ctx.scale(k,k)
+ ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.save();ctx.scale(ctx.canvas.width/1200,ctx.canvas.height/800);ctx.translate(600-(x+W/2)*k,400-(y+H/2)*k);ctx.scale(k,k)
  for(let f of ordered(faces.filter(f=>Math.abs(f.normal[2])>.001))){
  ctx.beginPath()
  for(let pts of [f.pts,...f.windows]){pts.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
@@ -137,6 +137,6 @@ slider.oninput=()=>{t=slider.value/1000;stop();paint()}
 turn.oninput=paint;q('header button').onclick=()=>dialog.close();dialog.onclose=()=>{if(!dialog.open)stop()}
 document.querySelectorAll('.models details').forEach(card=>{
  const btn=document.createElement('button');btn.className='fold';btn.textContent='조립 모션';card.querySelector('.drawing').append(btn)
- btn.onclick=()=>{stop();t=0;turn.value=0;model=card.querySelector('canvas').geometry;q('strong').textContent=card.querySelector('strong').textContent+' 조립';dialog.showModal();paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()}
+ btn.onclick=()=>{stop();t=0;turn.value=0;const netCanvas=card.querySelector('canvas');netCanvas.ensureDrawing?.();model=netCanvas.geometry;q('strong').textContent=card.querySelector('strong').textContent+' 조립';dialog.showModal();const c=q('canvas');c.width=Math.min(1200,3*Math.ceil(c.clientWidth*Math.min(devicePixelRatio,2)/3));c.height=c.width*2/3;paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()}
 })
 })();

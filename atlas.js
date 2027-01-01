@@ -92,7 +92,20 @@ cuts.forEach((p,j)=>{ctx.fillStyle=j===0?'#e4defe':'#fff';draw(p,true)});
 ctx.fillStyle='#f7f7fc';for(const q of holes){ctx.beginPath();ctx.roundRect(...q,Math.min(q[3]*.4,4));ctx.fill();ctx.stroke()}
 ctx.strokeStyle='#fff';ctx.lineWidth=5/k;folds.forEach(p=>draw(p,false));ctx.lineWidth=3/k;ctx.strokeStyle='#6446ed';ctx.setLineDash([11/k,7/k]);folds.forEach(p=>draw(p,false))
 }
-document.querySelectorAll('canvas[data-net]').forEach(c=>net(c,+c.dataset.net))
+// Allocate a full-size drawing only while its disclosure is open.
+document.querySelectorAll('canvas[data-net]').forEach(c=>{
+ const card=c.closest('details')
+ c.ensureDrawing=()=>{
+  if(c.width===1200&&c.geometry)return
+  c.width=1200;c.height=900;net(c,+c.dataset.net)
+ }
+ function sync(){
+  if(!card||card.open)c.ensureDrawing()
+  else if(c.width!==4){c.width=4;c.height=3}
+ }
+ card?.addEventListener('toggle',sync)
+ sync()
+})
 })();
 (()=>{
 const modal=document.createElement('dialog');
@@ -102,7 +115,7 @@ modal.querySelector('button').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
 for(const card of document.querySelectorAll('.models details')){
  card.querySelector('.zoom').onclick=()=>{
- const image=new Image();image.src=card.querySelector('canvas').toDataURL();image.alt=card.querySelector('canvas').getAttribute('aria-label');
+ card.querySelector('canvas').ensureDrawing();const image=new Image();image.src=card.querySelector('canvas').toDataURL();image.alt=card.querySelector('canvas').getAttribute('aria-label');
  modal.querySelector('strong').textContent=image.alt;
  modal.querySelector('.view').replaceChildren(image);
  modal.showModal()
