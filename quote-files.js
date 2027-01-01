@@ -1,74 +1,64 @@
 (()=>{
- const id=new URL(location.href).searchParams.get('art'),limit=900*1024
- const box=document.querySelector('#quoteFiles'),list=box.querySelector('[data-files]'),msg=box.querySelector('p'),shrink=box.querySelector('[data-shrink]'),remove=box.querySelector('[data-remove-all]')
- let files=[],busy=false,missing=false,revision=0
- const total=()=>files.reduce((a,b)=>a+b.file.size,0)
- const kb=n=>Math.ceil(n/1024)+' KB'
+ const box=document.querySelector('#quoteFiles'),q=s=>box.querySelector(s)
+ const input=q('input'),add=q('[data-add]'),remove=q('[data-remove-all]'),msg=q('p'),list=q('[data-files]'),views=q('[data-preview]')
+ const id=new URL(location.href).searchParams.get('art'),size=()=>files.reduce((sum,row)=>sum+row.file.size,0)
+ const format=n=>n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(2)+' MB'
+ let files=[],preview=null,busy=false,missing=false,urls=[]
+ const valid=()=>size()<=104857600&&files.length<=20
  function render(){
-  list.replaceChildren();box.hidden=!files.length&&!missing&&!busy
-  const size=total()
-  msg.textContent=busy?'파일을 준비하고 있습니다.':missing?'임시 파일을 찾지 못했습니다. 시뮬레이터에서 다시 연결하거나 전체 제외를 눌러 주세요.':size>limit?'총 '+kb(size)+' · 900 KB까지 첨부할 수 있습니다. 파일을 제외하거나 WebP 축소본을 선택하세요.':'총 '+kb(size)+' · 문의 보내기를 누르면 위 파일을 함께 전송합니다.'
-  shrink.hidden=busy||missing||size<=limit;remove.disabled=busy
+  add.disabled=busy||missing;remove.disabled=busy;remove.hidden=!files.length&&!preview&&!missing
+  list.replaceChildren()
   for(const row of files){
    const item=document.createElement('div'),name=document.createElement('span'),btn=document.createElement('button')
-   item.style.cssText='display:flex;align-items:center;gap:14px;justify-content:space-between;margin:12px 0;border-bottom:1px solid #eeeaf6;padding:8px 0;font-size:14px'
+   item.style.cssText='display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid #eeeaf6;padding:8px 0;font-size:14px'
    name.style.overflowWrap='anywhere'
-   name.textContent=row.face+' · '+row.file.name+' ('+kb(row.file.size)+')'
+   name.textContent=row.face+' · '+row.file.name+' ('+format(row.file.size)+')'
    btn.type='button';btn.textContent='제외';btn.disabled=busy
-   btn.style.cssText='background:white;flex:none;color:#5430b8;border:0;padding:10px'
-   btn.onclick=()=>{files=files.filter(f=>f!==row);render();persist()}
+   btn.style.cssText='background:white;flex:none;color:#5430b8;border:0;padding:10px;cursor:pointer'
+   btn.onclick=()=>{
+    files=files.filter(f=>f!==row)
+    const removed=preview&&row.face!=='작업 원본'
+    if(removed)preview=null
+    render();persist()
+    if(removed)msg.textContent+=' 제외한 디자인이 담긴 미리보기도 함께 제외했습니다.'
+   }
    item.append(name,btn);list.append(item)
   }
+  views.replaceChildren();urls.forEach(u=>URL.revokeObjectURL(u));urls=[]
+  if(preview)for(const key of ['solid','plan']){
+   const img=new Image();img.alt=key==='solid'?'입체 시뮬레이션':'전개도'
+   img.style.cssText='width:calc(50% - 4px);max-width:235px;aspect-ratio:1.5;object-fit:contain;background:#f7f6fc;margin-top:12px'
+   img.src=URL.createObjectURL(preview[key]);urls.push(img.src);views.append(img)
+  }
+  msg.textContent=busy?'파일 준비 중…':missing?'임시 파일이 만료되었거나 사양이 다릅니다. 다시 연결하거나 전체 제외를 눌러 주세요.':
+    !valid()?'첨부 한도를 초과했습니다. 파일을 제외해 주세요.':(files.length?'총 '+format(size())+' · ':'')+(preview?'입체 이미지와 전개도도 전송됩니다.':'문의 전송 시 원본이 첨부됩니다.')
  }
  function persist(){
-  if(!files.length)return clear()
-  artworkTransfer.update(id,files).catch(()=>{msg.textContent='이 화면에서만 변경됩니다. 새로고침 시 파일을 다시 확인하세요.'})
+  if(id)artworkTransfer.update(id,{files,preview,spec:location.hash.split('=')[1]}).catch(()=>{msg.textContent='첨부 변경 사항은 새로고침하면 사라질 수 있습니다.'})
  }
  function clear(){
-  revision++;files=[];missing=false;busy=false;render()
+  files=[];preview=null;missing=false;busy=false;render()
   if(id){artworkTransfer.remove(id);const u=new URL(location.href);u.searchParams.delete('art');history.replaceState(null,'',u)}
  }
- remove.onclick=clear
- shrink.onclick=async()=>{
-  busy=true;render()
-  try{
-   const target=Math.floor(limit/files.length),result=[]
-   for(const row of files){
-    if(row.file.size<=target){result.push(row);continue}
-    const im=await createImageBitmap(row.file)
-    try{
-     const c=document.createElement('canvas')
-     let factor=Math.min(1,1800/Math.max(im.width,im.height)),blob
-     for(let i=0;i<12;i++){
-      c.width=Math.max(1,Math.round(im.width*factor));c.height=Math.max(1,Math.round(im.height*factor))
-      c.getContext('2d').drawImage(im,0,0,c.width,c.height)
-      blob=await new Promise(ok=>c.toBlob(ok,'image/webp',.88))
-      if(!blob||blob.type!=='image/webp')throw Error()
-      if(blob.size<=target)break
-      factor*=.75
-     }
-     if(blob.size>target)throw Error()
-     result.push({...row,file:new File([blob],row.file.name.replace(/\.[^.]+$/,'')+'-축소본.webp',{type:blob.type})})
-    }finally{im.close()}
-   }
-   files=result;busy=false;render();persist()
-  }catch{busy=false;render();msg.textContent='이 기기에서 축소하지 못했습니다. 파일을 줄이거나 제외해 주세요.'}
+ remove.onclick=()=>{if(!busy)clear()}
+ add.onclick=()=>input.click()
+ input.onchange=()=>{
+  const chosen=Array.from(input.files);input.value=''
+  if(busy||missing)return
+  if(chosen.some(f=>!f.size||!(/\.(ai|psd|psb|pdf|eps|indd|tiff?|jpe?g|png|webp|zip)$/i.test(f.name)))){msg.textContent='지원 형식과 파일 크기를 확인하세요. 선택한 파일은 추가되지 않았습니다.';return}
+  if(size()+chosen.reduce((a,b)=>a+b.size,0)>104857600||files.length+chosen.length>20){msg.textContent='최대 20개, 합계 100 MB까지 가능합니다. 선택한 파일은 추가되지 않았습니다.';return}
+  files.push(...chosen.map(file=>({file,face:'작업 원본'})));render();persist()
  }
  window.quoteFiles={
-  ready:()=>!missing&&!busy&&total()<=limit,
-  async encode(Bytes){
-   if(!this.ready())throw Error('Attachment not ready')
-   busy=true;render()
-   try{return await Promise.all(files.map(async({file,...placement})=>({...placement,name:file.name,type:file.type,bytes:Bytes.fromUint8Array(new Uint8Array(await file.arrayBuffer()))})))}
-   finally{busy=false;render()}
-  },clear
+  ready:()=>!busy&&!missing&&valid(),clear,
+  lock(){busy=true;render();return {files,preview}},
+  progress(n){msg.textContent='원본 전송 중 · '+n+'%'},
+  unlock(){busy=false;render()}
  }
- if(!id)return
- busy=true;render()
- const current=revision
- artworkTransfer.read(id).then(rows=>{
-  if(current!==revision)return
-  if(!rows?.length)throw Error()
-  files=rows
+ busy=!!id;render()
+ if(id)artworkTransfer.read(id).then(value=>{
+  if(Array.isArray(value)){files=value;return}
+  if(!value.files||!value.spec||value.spec!==location.hash.split('=')[1])throw Error()
+  files=value.files;preview=value.preview
  }).catch(()=>{missing=true}).finally(()=>{busy=false;render()})
 })()

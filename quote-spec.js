@@ -6,6 +6,7 @@
  const [i,w,d,h,p,a,b]=values.slice(1).map(Number)
  if(!names[i]||!papers[p]||!inks[a]||!finishes[b]||![w,d,h].every(x=>x>=1&&x<=9999&&Number.isInteger(x*10)))return
  const summary=[names[i],'가로 '+w+' × 세로 '+d+' × 높이 '+h+' mm','종이 · '+papers[p],'인쇄 · '+inks[a],'후가공 · '+finishes[b]].join('\n')
+ window.packSummary=summary
  const box=document.querySelector('#quoteSpec'),field=document.querySelector('#description')
  box.querySelector('div').textContent=summary;box.hidden=false
  const prefix='[패키지 견적 사양]\n'+summary+'\n[요청 사항]\n'

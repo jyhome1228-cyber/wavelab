@@ -73,14 +73,18 @@
         </div>
       </section>
 
-      <section id="quoteFiles" hidden style="margin:20px 0;padding:18px;border:1px solid #dad4ed;line-height:1.6;letter-spacing:-.03em">
+      <section id="quoteFiles" style="margin:20px 0;padding:18px;border:1px solid #dad4ed;line-height:1.6;letter-spacing:-.03em">
         <strong>디자인 첨부파일</strong>
+        <div data-preview style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        <div style="font-size:13px;margin:8px 0 14px">원본 최대 20개 · 합계 100 MB<br>AI, PSD, PSB, PDF, EPS, INDD, TIFF, JPG, PNG, WebP, ZIP</div>
+        <input id="attachSource" type="file" multiple hidden accept=".ai,.psd,.psb,.pdf,.eps,.indd,.tif,.tiff,.jpg,.jpeg,.png,.webp,.zip">
+        <button type="button" data-add style="color:#fff;background:#6241e9;padding:10px 16px;border:1px solid #6241e9;cursor:pointer">+ 원본 추가</button>
         <div data-files></div>
         <p role="status" style="font-size:14px;color:#5636c0;overflow-wrap:anywhere"></p>
-        <button type="button" data-shrink hidden style="color:#fff;background:#6546e9;padding:10px 14px;border:0">축소본으로 첨부</button>
+        
         <button type="button" data-remove-all style="color:#5636c0;background:#fff;border:1px solid #cec4f8;padding:10px 14px">전체 제외</button>
       </section>
-      <label class="request-consent"><input type="checkbox" name="consent" required><span>프로젝트 상담 및 회신을 위한 개인정보 수집·이용에 동의합니다. 수집 항목은 회사명/소속, 담당자명, 연락처, 이메일, 문의 내용 및 선택한 디자인 첨부파일이며 상담 목적 외에는 사용하지 않습니다.</span></label>
+      <label class="request-consent"><input type="checkbox" name="consent" required><span>프로젝트 상담 및 회신을 위한 개인정보 수집·이용에 동의합니다. 수집 항목은 회사명/소속, 담당자명, 연락처, 이메일, 문의 내용 및 시뮬레이션 결과와 선택한 디자인 첨부파일이며 상담 목적 외에는 사용하지 않습니다.</span></label>
       <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
       <div class="request-submit">
         <small>입력 중인 내용은 브라우저에 임시 저장되며, 정상 접수 후 삭제됩니다.</small>
@@ -102,7 +106,7 @@ document.querySelector('[data-project-request]').addEventListener('submit',e=>{
  }
 })
 </script>
-<script src="handoff.js?v=9"></script><script src="quote-files.js?v=9"></script><script src="quote-spec.js?v=8"></script>
-<script type="module" src="request-form.js?v=9"></script>
+<script src="handoff.js?v=10"></script><script src="quote-files.js?v=10"></script><script src="quote-spec.js?v=10"></script>
+<script type="module" src="request-form.js?v=10"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
+import {submitRequest} from './upload-originals.js?v=10'
 import { db } from './firebase-config.js';
-import { Bytes, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
+import { serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 
 const form=document.querySelector('[data-project-request]');
 const submitButton=document.querySelector('[data-submit]');
@@ -94,20 +95,15 @@ form?.addEventListener('submit',async(event)=>{
 
   setLoading(true);
   try{
-    // Project types can be plain labels or a typed print job with its original artwork.
-    const artwork=await window.quoteFiles.encode(Bytes)
-    if(artwork.length){
-      const idx=Math.max(0,projectTypes.findIndex(v=>v==='샘플제작'||v==='인쇄·양산'))
-      projectTypes[idx]={label:projectTypes[idx],artwork,version:1}
-    }
-    const receipt=await addDoc(collection(db,'projectRequests'),data);
+    const receipt=await submitRequest(db,data,window.quoteFiles)
+    window.packSummary=''
     window.quoteFiles.clear();
     try{localStorage.removeItem(DRAFT_KEY)}catch{}
     form.reset();
     if(window.applyPackageSpec){document.querySelector("#quoteSpec").hidden=true;history.replaceState(null,"",location.pathname+location.search)}
     const emailRadio=form.querySelector('[name="contactMethod"][value="이메일"]');
     if(emailRadio)emailRadio.checked=true;
-    showNotice('문의가 정상적으로 접수되었습니다. 접수번호 '+receipt.id+(artwork.length?' · 파일 '+artwork.length+'개':''),'success');
+    showNotice('문의가 정상적으로 접수되었습니다. 접수번호 '+receipt.id+(receipt.count?' · 파일 '+receipt.count+'개':''),'success');
     notice?.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){
     console.error('Project request submission failed',error);
@@ -115,7 +111,7 @@ form?.addEventListener('submit',async(event)=>{
     const permission=error?.code==='permission-denied';
     showNotice(permission?'문의 저장 권한 설정을 확인 중입니다. 작성 내용은 임시 저장되었습니다. 잠시 후 다시 시도해 주세요.':'문의 전송 중 오류가 발생했습니다. 작성 내용은 임시 저장되었습니다. 잠시 후 다시 시도해 주세요.','error');
   }finally{
-    setLoading(false);
+    window.quoteFiles.unlock();setLoading(false);
   }
 });
 

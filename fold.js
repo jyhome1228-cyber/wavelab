@@ -188,7 +188,16 @@ function openCard(card,animate){
  tab(false)
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t=0;paint();play.click()}
 }
-const editor=window.createArtworkEditor({dialog,panel,flat,stageCanvas,refresh,stop,inputs,tab})
+const editor=window.createArtworkEditor({dialog,panel,flat,stageCanvas,refresh,stop,inputs,tab,async capture(canvas){
+ canvas.ensureDrawing()
+ const image=document.createElement('canvas')
+ image.width=900;image.height=600
+ const yaw=source===canvas?+turn.value:0
+ draw(image.getContext('2d'),{...canvas.geometry},1,yaw*pi/180)
+ const encode=c=>new Promise((ok,fail)=>c.toBlob(b=>b&&b.size<380000?ok(b):fail(Error('preview')),'image/webp',.82))
+ const solid=encode(image),plan=encode(canvas)
+ return {solid:await solid,plan:await plan,yaw}
+}})
 window.attachExports({dialog,preview,stop,valid:editor.valid,source:()=>source,render:ctx=>{
  const copy={...model}
  draw(ctx,copy,1,+turn.value*pi/180)
@@ -202,7 +211,7 @@ document.querySelectorAll('.models details').forEach(card=>{
  if(sample){
   sample.addEventListener('click',e=>{
    const canvas=card.querySelector('canvas')
-   if(canvas.spec.art?.size){e.preventDefault();editor.transfer(canvas,'sample')}
+   e.preventDefault();editor.transfer(canvas,'sample')
   })
   syncSample();sample.addEventListener('click',syncSample);card.querySelector('canvas').syncSample=syncSample}
  const btn=document.createElement('button');btn.className='fold';btn.textContent='조립 모션';card.querySelector('.drawing').append(btn)

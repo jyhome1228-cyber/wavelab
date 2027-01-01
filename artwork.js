@@ -28,7 +28,7 @@ function tint(im,color){
  const c=layer(im.width,im.height),ctx=c.getContext('2d')
  ctx.drawImage(im,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle=color;ctx.fillRect(0,0,c.width,c.height);return c
 }
-window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,tab})=>{
+window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,tab,capture})=>{
  const shell=document.createElement('section')
  shell.className='customPanel';panel.before(shell);shell.append(panel)
  panel.insertAdjacentHTML('beforebegin','<div class="mode"><button aria-pressed="true">제작 사양</button><button aria-pressed="false">면별 디자인</button></div>')
@@ -51,7 +51,7 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
   sliders.forEach((el,i)=>{el.disabled=!d;el.value=(d||initial)[keys[i]];el.nextElementSibling.textContent=el.value+(i===3?'°':'%')})
   buttons.forEach(b=>b.disabled=!d)
   for(const o of face.options)o.textContent=o.dataset.label+(designs().has(+o.value)?' · 적용':'')
-  msg.textContent=d?d.name+' · 드래그로 이동':'PNG, JPG, WebP · 최대 10 MB'
+  msg.textContent=d?d.name+' · 드래그로 이동':'PNG, JPG, WebP · 최대 100 MB'
  }
  function highlight(){
   if(!src||art.hidden)return
@@ -87,7 +87,7 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
  file.onchange=async()=>{
   const f=file.files[0];file.value='';if(!f)return
   const task=++serial,n=+face.value,owner=src
-  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10485760){msg.textContent='10 MB 이하의 PNG, JPG, WebP 파일을 선택하세요.';return}
+  if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>104857600){msg.textContent='100 MB 이하의 PNG, JPG, WebP 파일을 선택하세요.';return}
   file.disabled=true;const url=URL.createObjectURL(f)
   try{
    msg.textContent='이미지를 읽고 있어요.'
@@ -153,9 +153,12 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
   const data=[+canvas.dataset.net,...size,paper,ink,finish]
   const files=Array.from(art||[],([n,d])=>({file:d.file,face:(n+1)+' '+nameFace(canvas.geometry,n),x:d.x,y:d.y,scale:d.scale,rotation:d.rotation}))
   let query=''
-  if(files.length){
-   try{query='?art='+await artworkTransfer.save(files)}
-   catch{alert('이 브라우저에 파일을 임시 저장할 수 없습니다. 브라우저 저장 공간을 확인해 주세요.');return}
+  {
+   try{
+    const preview=await capture(canvas)
+    query='?art='+await artworkTransfer.save({files,preview,spec:data.join(',')})
+   }
+   catch(error){console.error(error);alert('이 브라우저에 파일을 임시 저장할 수 없습니다. 브라우저 저장 공간을 확인해 주세요.');return}
   }
   location.assign('request.html'+query+'#'+kind+'='+data.join(','))
  }

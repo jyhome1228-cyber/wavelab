@@ -1,5 +1,6 @@
+import {renderArtwork} from './request-artwork.js?v=10'
 import { auth, db } from '../firebase-config.js';
-import { collection, doc, getDocs, serverTimestamp, updateDoc } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
+import { collection, query, where, documentId, doc, getDocs, serverTimestamp, updateDoc } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 
 const ADMIN_EMAIL='planus253@naver.com';
 const views={
@@ -84,7 +85,7 @@ function applyFilters(){
   const keyword=String($('[data-request-search]')?.value||'').trim().toLowerCase();
   const status=String($('[data-request-status-filter]')?.value||'all');
   filtered=requests.filter(item=>{
-    const text=`${item.company||''} ${item.name||''} ${item.email||''} ${(item.projectTypes||[]).join(' ')}`.toLowerCase();
+    const text=`${item.id} ${item.job?.spec||""} ${item.company||''} ${item.name||''} ${item.email||''} ${(item.projectTypes||[]).join(' ')}`.toLowerCase();
     return (!keyword||text.includes(keyword))&&(status==='all'||(item.status||'new')===status);
   });
   renderRequestTable();
@@ -115,27 +116,7 @@ function openRequestById(id){
   const dialog=$('[data-request-dialog]');const title=$('[data-dialog-title]');const body=$('[data-dialog-body]');if(!dialog||!body)return;
   if(title)title.textContent=item.company||item.name||'프로젝트 문의';
   body.innerHTML=`<div class="admin-detail-grid"><div class="admin-detail-item"><span>담당자</span><strong>${escapeHtml(item.name||'—')}</strong></div><div class="admin-detail-item"><span>접수일</span><strong>${escapeHtml(dateText(item.createdAt,true))}</strong></div><div class="admin-detail-item"><span>이메일</span><strong>${escapeHtml(item.email||'—')}</strong></div><div class="admin-detail-item"><span>연락처</span><strong>${escapeHtml(item.phone||'—')}</strong></div><div class="admin-detail-item"><span>예산</span><strong>${escapeHtml(item.budget||'미정')}</strong></div><div class="admin-detail-item"><span>희망 일정</span><strong>${escapeHtml(item.schedule||'미정')}</strong></div><div class="admin-detail-item"><span>연락 방식</span><strong>${escapeHtml(item.contactMethod||'—')}</strong></div><div class="admin-detail-item"><span>프로젝트 유형</span><strong>${escapeHtml((item.projectTypes||[]).join(', ')||'—')}</strong></div></div><div class="admin-detail-description">${escapeHtml(item.description||'상세 내용이 없습니다.')}</div>`;
-  if(item.artwork?.length){
-    const section=document.createElement('section')
-    section.style.cssText='padding:16px 0;display:grid;gap:10px'
-    const label=document.createElement('strong');label.textContent='디자인 첨부파일 · '+item.artwork.length;section.append(label)
-    for(const a of item.artwork){
-      if(!a?.bytes?.toUint8Array||!['image/png','image/webp','image/jpeg'].includes(a.type))continue
-      const btn=document.createElement('button');btn.type='button'
-      btn.style.cssText='background:#f4f1ff;border:1px solid #d7ceff;color:#5032b1;padding:12px;text-align:left;overflow-wrap:anywhere;cursor:pointer'
-      btn.textContent=a.face+' · '+a.name+' · '+Math.ceil(a.bytes.toUint8Array().length/1024)+' KB · 다운로드'
-      btn.onclick=()=>{
-        const link=document.createElement('a')
-        link.href=URL.createObjectURL(new Blob([a.bytes.toUint8Array()],{type:'application/octet-stream'}))
-        link.download=String(a.name).replace(/[^a-zA-Z0-9가-힣 _.-]/g,'_').replace(/\.[^.]*$/,'')+'.'+({'image/png':'png','image/jpeg':'jpg','image/webp':'webp'})[a.type]
-        document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
-      }
-      const pos=document.createElement('small')
-      pos.textContent='가로 '+a.x+'% · 세로 '+a.y+'% · 크기 '+a.scale+'% · 회전 '+a.rotation+'°'
-      section.append(btn,pos)
-    }
-    body.append(section)
-  }
+  renderArtwork(db,item,body,dialog);
   dialog.showModal();
 }
 
@@ -146,10 +127,11 @@ $('[data-request-search]')?.addEventListener('input',applyFilters);$('[data-requ
 async function loadRequests(){
   if(loading)return;const user=auth.currentUser;if(!user||String(user.email||'').toLowerCase()!==ADMIN_EMAIL)return;
   loading=true;
-  try{const snapshot=await getDocs(collection(db,'projectRequests'));requests=snapshot.docs.map(item=>{
+  try{const snapshot=await getDocs(query(collection(db,'projectRequests'),where(documentId(),'<','~')));requests=snapshot.docs.map(item=>{
     const data=item.data(),types=Array.isArray(data.projectTypes)?data.projectTypes:[]
-    const artwork=types.flatMap(t=>t?.version===1&&Array.isArray(t.artwork)?t.artwork:[])
-    return {...data,id:item.id,artwork,projectTypes:types.map(t=>typeof t==='string'?t:String(t?.label||'기타'))}
+    const job=types.find(t=>t?.version===2&&Array.isArray(t.artwork))
+    const artwork=job?.artwork||types.flatMap(t=>t?.version===1&&Array.isArray(t.artwork)?t.artwork:[])
+    return {...data,id:item.id,job,artwork,projectTypes:types.map(t=>typeof t==='string'?t:String(t?.label||'기타'))}
   });requests.sort((a,b)=>(toDate(b.createdAt)?.getTime()||0)-(toDate(a.createdAt)?.getTime()||0));renderMetrics();renderRecent();applyFilters();setConnection('데이터 연결됨','online')}
   catch(error){console.error('Project requests load failed',error);requests=[];filtered=[];renderMetrics();renderRecent();renderRequestTable();setConnection('일부 데이터 확인 필요','error');const box=$('[data-admin-error]');const message=$('[data-admin-error-message]');if(box)box.hidden=false;if(message)message.textContent=String(error?.code||'').includes('permission-denied')?'Firestore projectRequests 관리자 읽기 권한을 확인해 주세요.':'프로젝트 문의 데이터를 불러오지 못했습니다.'}
   finally{loading=false}

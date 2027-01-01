@@ -1,0 +1,9 @@
+dialog[data-request-dialog]{width:min(780px,94vw);max-height:90dvh;overflow:auto;box-sizing:border-box}
+[data-dialog-body]{overflow-wrap:anywhere}
+.order-art{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border-bottom:1px solid #dcd7f5;padding:0 0 22px;margin-bottom:20px;font-size:14px;line-height:1.65;white-space:pre-line;letter-spacing:-.03em;color:#221b39}
+.order-art strong,.order-art a{color:#5f40ce}
+.order-art .art-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.order-art img{display:block;aspect-ratio:1.5;width:100%;object-fit:contain;background:#f6f5fb;margin-bottom:4px}
+.order-art button{width:100%;text-align:left;padding:12px;background:#f6f4ff;color:#4f35aa;border:1px solid #dcd7f5;cursor:pointer;overflow-wrap:anywhere;font:inherit}
+.order-art small{display:block;margin-top:5px;font-size:13px}
+@media(max-width:560px){.order-art .art-row,[data-dialog-body] .admin-detail-grid{grid-template-columns:minmax(0,1fr)}}
