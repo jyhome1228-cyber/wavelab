@@ -20,9 +20,9 @@ if(!fs.existsSync(path.join(root,'technology-professional.css')))errors.push('te
 
 const qaSource=fs.readFileSync(path.join(root,'qa-final.css'),'utf8');
 for(const [label,pattern] of [
-  ['1040 content container',/--ds-content:1040px/],
+  ['1280 content container',/--ds-content:1280px/],
   ['1280 wide container',/--ds-wide:1280px/],
-  ['40px page title',/font-size:40px!important/],
+  ['38px page title',/\.page-title,[^{]*\{[^}]*font-size:38px!important/],
   ['28px section title',/font-size:28px!important/],
   ['8px control radius',/--radius-control:8px/],
   ['12px card radius',/--radius-card:12px/],
