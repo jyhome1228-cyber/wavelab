@@ -83,6 +83,7 @@ if([0,1,2,7,8,9,13,15,16,17,18,19,25].includes(i)){
  tray(x,0,122,86,23,!rigid,i===4);
  if(i===22)tray(x,135,110,74,13,false)
 }
+canvas.geometry={cuts,holes,i};
 let pts=cuts.flat(),xs=pts.filter((_,j)=>!(j%2)),ys=pts.filter((_,j)=>j%2),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
 let k=Math.min(1040/w,725/h);ctx.translate(600-(x+w/2)*k,450-(y+h/2)*k);ctx.scale(k,k);
 ctx.lineWidth=3/k;ctx.lineJoin='round';ctx.strokeStyle='#39334e';

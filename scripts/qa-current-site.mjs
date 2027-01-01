@@ -169,7 +169,7 @@ if(errors.length){
   process.exit(1);
 }
 console.log(`QA hardened ${pages.length} public pages plus login/404: light first paint, preloaded shared styles, Technology SEO, sitemap, script scope, tablet navigation, local refs, and stale-route cleanup.`);
-const catalogUrls = ['portfolio.html','paper.html','package.html',...fs.readdirSync(root).filter(f=>/^work-[\w-]+\.html$/.test(f))];
+const catalogUrls = ['finish.html','portfolio.html','paper.html','package.html',...fs.readdirSync(root).filter(f=>/^work-[\w-]+\.html$/.test(f))];
 const catalogMap=path.join(root,'sitemap.xml');
 const xml=fs.readFileSync(catalogMap,'utf8');
 fs.writeFileSync(catalogMap,xml.replace('</urlset>',catalogUrls.filter(f=>!xml.includes('/'+f+'</loc>')).map(f=>'<url><loc>https://aesost.com/'+f+'</loc></url>').join('\n')+'\n</urlset>'));
