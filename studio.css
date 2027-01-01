@@ -1,0 +1,36 @@
+.shelf .models button.configure{display:block;width:100%;padding:14px 8px;border:1px solid #6043e5;color:#5536dd;background:white;font:inherit;font-size:15px;cursor:pointer}
+.shelf .models button.configure:hover{background:#f1eeff}
+.catalog dialog.assembly{width:min(1050px,95vw);padding:24px;letter-spacing:-.03em;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+.assembly [hidden]{display:none!important}
+.assembly .work{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:28px}
+.assembly .preview{min-width:0}
+.assembly .preview canvas{height:clamp(235px,49dvh,435px);width:100%;object-fit:contain}
+.assembly .tabs,.assembly .toolrow{display:flex;align-items:center;gap:5px;margin-bottom:12px}
+.assembly .tabs small,.assembly .reset{margin-left:auto}
+.assembly .tabs small{color:#523bbc;font-size:14px;font-variant-numeric:tabular-nums}
+.catalog .assembly .tabs button{font-size:14px;padding:8px 14px}
+.catalog .assembly [aria-pressed=true]{border-color:#674af2;background:#674af2;color:white}
+.assembly .settings label{display:block;font-size:14px;margin:12px 0 0;color:#292738;font-weight:500}
+.assembly .settings input,.assembly select{display:block;box-sizing:border-box;width:100%;margin:6px 0 0;height:42px;padding:0 8px;border:1px solid #d7d4e5;color:#191725;border-radius:0;background:white;font:inherit;font-size:16px;letter-spacing:-.03em}
+.assembly .settings input:invalid{border-color:#ba323c}
+.assembly [role=alert]{display:block;color:#b3233c;font-size:13px;margin-top:5px}
+.assembly .dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.assembly .dims label{margin:0}
+.assembly .settings .reset{font-size:13px;border:0;color:#5f42dd;padding:8px 0 8px 12px}
+.assembly .specnote,.catalog .assembly p{font-size:13px;color:#524e69;line-height:1.65;margin:14px 0 0;word-break:keep-all}
+.catalog .assembly p{border-top:1px solid #e3e1ea;padding-top:12px}
+.assembly input[type=range]{height:30px}
+@media(max-width:780px){
+.catalog dialog.assembly{padding:14px;max-height:96dvh}
+.assembly .work{display:block}
+.assembly .preview canvas{height:min(29dvh,310px)}
+.assembly .transport,.assembly .preview label,.assembly .tabs{margin:6px 0;gap:6px}
+.assembly .settings{border-top:1px solid #e3e1ea;padding-top:4px}
+.assembly .toolrow{margin-bottom:5px}
+.assembly .settings>label{display:grid;grid-template-columns:66px 1fr;align-items:center;margin-top:7px}
+.assembly .settings select{margin:0;height:39px}
+.assembly .settings input{height:39px}
+.assembly .tabs small{font-size:12px}
+.catalog .assembly .tabs button{padding:7px 10px}
+.catalog .assembly header{margin-bottom:6px}
+}

@@ -1,0 +1,82 @@
+(()=>{
+const stock=[
+ ['AB · 로얄아이보리',242,241,248,6],['IV · 아이보리',246,236,212,9],['CCP',252,252,255,3],['SC 마닐라',207,207,202,17],
+ ['뉴에코크라프트',189,143,92,35],['뉴에코블랙',49,47,55,12],['얼스팩',219,201,166,32],
+ ['E골',198,159,114,20,8],['B골',179,133,86,26,17],['E골 합지',230,224,211,10,8],['B골 합지',238,238,240,10,17]
+]
+window.packOptions=[stock.map(row=>row[0]),['무인쇄','보라 별색','CMYK 4도','백색 인쇄'],['가공 없음','금박','은박','형압 · 양각','형압 · 음각','부분 UV','무광 코팅','유광 코팅']]
+const tiles=new Map()
+function grain(id){
+ if(tiles.has(id))return tiles.get(id)
+ const tile=document.createElement('canvas'),c=tile.getContext('2d')
+ tile.width=tile.height=136
+ const pixels=c.createImageData(136,136),[,r,g,b,noise,pitch]=stock[id]
+ let seed=313
+ for(let j=0;j<136*136;j++){
+ seed=seed*16807%2147483647
+ const a=seed/2147483647
+ const v=(a-.5)*noise+(pitch?Math.cos(j%136*2*Math.PI/pitch)*(id<9?10:3):0)+(a<.018?-noise:0)
+ pixels.data.set([r+v,g+v,b+v,255],j*4)
+ }
+ c.putImageData(pixels,0,0);tiles.set(id,tile);return tile
+}
+window.packageSurface=(ctx,net,n,[A,B,C],light,angle,k)=>{
+ const {paper,ink,finish}=net.spec
+ const fill=color=>{ctx.fillStyle=color;ctx.fill('evenodd')}
+ ctx.save();ctx.clip('evenodd')
+ const texture=ctx.createPattern(grain(paper),'repeat')
+ texture.setTransform(new DOMMatrix().scale(1.15/k))
+ fill(texture)
+ const shade=Math.min(.45,Math.max(0,(1.23-light)*.19))
+ fill('rgba(29,21,60,'+shade+')')
+ const beam=.5+.43*Math.sin(2*angle+light*.76)
+ function sheen(strength,spread){
+ const g=ctx.createLinearGradient(0,0,1,.22)
+ g.addColorStop(0,'#ffffff00');g.addColorStop(Math.max(0,beam-spread),'#ffffff00')
+ g.addColorStop(beam,'rgba(255,255,255,'+strength+')')
+ g.addColorStop(Math.min(1,beam+spread),'#ffffff00');g.addColorStop(1,'#ffffff00')
+ return g
+ }
+ const ax=B[0]-A[0],ay=B[1]-A[1],bx=C[0]-A[0],by=C[1]-A[1]
+ if(Math.abs(ax*by-ay*bx)<1e-6){ctx.restore();return}
+ ctx.transform(ax,ay,bx,by,A[0],A[1])
+ if(net.printed.has(n)){
+ if([5,11,23].includes(net.i)){ctx.translate(1,0);ctx.rotate(Math.PI/2)}
+ else if([6,10,12,20,24].includes(net.i)){ctx.translate(0,1);ctx.scale(1,-1)}
+ const pos=net.i===8?.849:.47
+ const size=net.spec.size
+ const aspect=[5,11,23].includes(net.i)?net.layout.length/size[1]:size[0]/(net.cuts[0][5])
+ const maxHeight=net.i===8?.55:.81
+ ctx.save();ctx.translate(.5,pos);ctx.scale(Math.min(.72,maxHeight/aspect),Math.min(.72*aspect,maxHeight))
+ ctx.scale(.001,.001);ctx.font='800 218px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+ const word=(style,x=0,y=0)=>{ctx.fillStyle=style;ctx.fillText('AESOST',x,y,980)}
+ if(ink===1)word('#633ceb')
+ if(ink===2){
+ const color=ctx.createLinearGradient(-450,0,450,0)
+ ;['#009fbe','#5030c3','#d72284','#ef8228'].forEach((v,j)=>color.addColorStop(j/3,v));word(color)
+ }
+ if(ink===3)word('#fff')
+ const inkColor=ctx.fillStyle
+ if(ink){
+  // Keep the printed motif visible even when foil covers the lettering.
+  ctx.fillRect(-132,127,134,22);ctx.fillRect(16,127,74,22);ctx.fillRect(104,127,28,22)
+ }
+ if(finish===1||finish===2){
+ const g=ctx.createLinearGradient(-650+300*Math.sin(angle),-100,620+300*Math.sin(angle),100)
+ const colors=finish===1?['#4e2612','#f0b332','#fff6bc','#733509','#ffd983']:['#35384d','#858aa2','#ffffff','#484b59','#edf1fa']
+ colors.forEach((color,j)=>g.addColorStop(j/4,color));ctx.strokeStyle=finish===1?'#79390599':'#34384988';ctx.lineWidth=5;ctx.strokeText('AESOST',0,0,980);word(g)
+ }else if(finish===3||finish===4){
+ const sign=finish===3?1:-1
+ word('#22193caa',6*sign,8*sign);word('#ffffffce',-5*sign,-6*sign)
+ word(ink?inkColor:'rgb('+stock[paper].slice(1,4).join(',')+')')
+ }else if(finish===5){
+ const g=ctx.createLinearGradient(-520,-140,520,140)
+ g.addColorStop(0,'#24174355');g.addColorStop(beam,'#ffffffbc');g.addColorStop(1,'#24174355');word(g)
+ }
+ ctx.restore()
+ }
+ if(finish===7||paper===2&&finish!==6){ctx.fillStyle=sheen(finish===7?.67:.32,.22);ctx.fillRect(-1,-1,3,3)}
+ if(finish===6){ctx.fillStyle=sheen(.2,.48);ctx.fillRect(-1,-1,3,3);fill('#f0edff19')}
+ ctx.restore()
+}
+})();

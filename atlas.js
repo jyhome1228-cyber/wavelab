@@ -1,12 +1,22 @@
 (()=>{
+const sizes=[
+ [65,44,104],[74,58,77],[55,42,111],[118,82,36],[118,82,33],[118,82,40],[118,82,39],[100,62,74],[95,60,110],[75,35,92],[150,82,24],[118,82,40],[118,82,52],
+ [126,59,67],[118,82,50],[86,43,101],[117,82,64],[125,65,80],[132,62,83],[117,69,77],[118,82,45],[118,82,47],[118,82,62],[118,82,40],[118,82,45],[100,37,97]
+]
 function net(canvas,i){
+const spec=canvas.spec,[W,D,H]=spec.size
+const unit=Math.min(W,D,H,40)/40
+const layout={sleeveY:D+H+16*unit,length:W*(i===5?.74:.88),lid:H*.56,insert:H*.21}
+const printed=new Set()
+function mark(){printed.add(cuts.length)}
+
 const ctx=canvas.getContext('2d'),cuts=[],folds=[],holes=[];
 function poly(...v){cuts.push(v)}
 function rect(x,y,w,h){poly(x,y,x+w,y,x+w,y+h,x,y+h)}
 function fold(x,y,X,Y){folds.push([x,y,X,Y])}
 function slot(x,y,w,h){holes.push([x-w/2,y-h/2,w,h])}
 function flap(x,y,w,h,k=4){
- poly(x,y,x+w,y,x+w-k,y+h,x+k,y+h);fold(x,y,x+w,y)
+ k=Math.min(k,w*.14);poly(x,y,x+w,y,x+w-k,y+h,x+k,y+h);fold(x,y,x+w,y)
 }
 function tray(x,y,w,d,h,tab=true,double=false){
  rect(x,y,w,d);
@@ -14,7 +24,7 @@ function tray(x,y,w,d,h,tab=true,double=false){
  let a=x+(s>0?w:0),b=y+(s>0?d:0);
  rect(a,y,s*h,d);fold(a,y,a,y+d);
  rect(x,b,w,s*h);fold(x,b,x+w,b);
- if(tab)for(let t of [y,y+d])flap(Math.min(a,a+s*h),t,h,(t===y?-1:1)*h*.75,2)
+ if(tab)for(let t of [y,y+d])flap(Math.min(a,a+s*h),t,h,(t===y?-1:1)*Math.min(h*.75,w*.47),2)
  if(double){
  rect(a+s*h,y,s*h,d);fold(a+s*h,y,a+s*h,y+d);
  rect(x,b+s*h,w,s*h);fold(x,b+s*h,x+w,b+s*h)
@@ -24,79 +34,91 @@ function tray(x,y,w,d,h,tab=true,double=false){
 function wrap(x,y,w,d,h,glue=true){
  let p=x;
  for(let v of [w,d,w,d]){rect(p,y,v,h);if(p>x)fold(p,y,p,y+h);p+=v}
- if(glue){poly(p,y,p+11,y+5,p+11,y+h-5,p,y+h);fold(p,y,p,y+h)}
+ if(glue){poly(p,y,p+11*unit,y+5*unit,p+11*unit,y+h-5*unit,p,y+h);fold(p,y,p,y+h)}
 }
 if([0,1,2,7,8,9,13,15,16,17,18,19,25].includes(i)){
- const [w,d,h]=({0:[65,44,104],1:[74,58,77],2:[55,42,111],7:[100,62,74],8:[95,60,110],9:[75,35,92],13:[126,59,67],15:[86,43,101],16:[117,82,64],17:[125,65,80],18:[132,62,83],19:[117,69,77],25:[100,37,97]})[i];
+ const [w,d,h]=spec.size
+ mark()
  wrap(0,0,w,d,h);
  for(const x of [0,w+d]){
  if([7,19].includes(i)){
- const r=d*.707;rect(x,-r,w,r);fold(x,0,x+w,0);flap(x,-r,w,-22);
- if(i===19)slot(x+w/2,-r-11,43,8);else for(let f of [.31,.69])slot(x+w*f,-r-11,4,4)
+ const r=d*.707;rect(x,-r,w,r);fold(x,0,x+w,0);flap(x,-r,w,-22*unit);
+ if(i===19)slot(x+w/2,-r-11*unit,Math.min(43,w*.45),8*unit);else for(let f of [.31,.69])slot(x+w*f,-r-11*unit,4*unit,4*unit)
  }else if([15,25].includes(i)){
- flap(x,0,w,-17,1);for(let f of [.26,.74])slot(x+w*f,10,4,4)
+ flap(x,0,w,-Math.min(17,h*.45),1);for(let f of [.26,.74])slot(x+w*f,10*unit,4*unit,4*unit)
  }else if(i===16){flap(x,0,w,-d/2,1)}
- else if(i==9&&x>0){flap(x,0,w,-30);slot(x+w/2,-17,26,6)}
+ else if(i==9&&x>0){flap(x,0,w,-30*unit);slot(x+w/2,-17*unit,Math.min(w*.55,26),6*unit)}
  else if(x===(i<3?w+d:0)){
- flap(x,0,w,-d,0);flap(x,-d,w,-13,5);
- if([13,18].includes(i))for(let k of [.3,.7])slot(x+w*k,-d/2,11,4)
+ flap(x,0,w,-d,0);flap(x,-d,w,-13*unit,5*unit);
+ if([13,18].includes(i))for(let k of [.3,.7])slot(x+w*k,-d/2,11*unit,4*unit)
  }
  if(i===1){
- let l=d*.62;poly(x,h,x+w,h,x+w-5,h+l,x+w*.67,h+l,x+w*.67,h+l-10,x+w*.33,h+l-10,x+w*.33,h+l,x+5,h+l);fold(x,h,x+w,h)
+ let l=d*.62;poly(x,h,x+w,h,x+w-5*unit,h+l,x+w*.67,h+l,x+w*.67,h+l-Math.min(l*.32,10),x+w*.33,h+l-Math.min(l*.32,10),x+w*.33,h+l,x+5*unit,h+l);fold(x,h,x+w,h)
  }else if(i===2){
- flap(x,h,w,d*.65,1);fold(x,h,x+d*.65,h+d*.65)
+ flap(x,h,w,d*.65,1);fold(x,h,x+Math.min(w,d*.65),h+d*.65)
  }else if([0,8,9,17].includes(i)){
- if(x===(i===0?w+d:0)){flap(x,h,w,d,0);flap(x,h+d,w,13)}
+ if(x===(i===0?w+d:0)){flap(x,h,w,d,0);flap(x,h+d,w,13*unit)}
  }else flap(x,h,w,d*.54,1)
  }
  for(let x of [w,2*w+d]){
  if([7,19].includes(i)){poly(x,0,x+d,0,x+d/2,-d*.5);fold(x,0,x+d,0)}
- else if([15,25].includes(i)){fold(x+d/2,0,x+d/2,h);fold(x,h,x+d/2,h-d/2);fold(x+d/2,h-d/2,x+d,h)}
- else flap(x,0,d,-d*.48,4);
- flap(x,h,d,d*.49,4);
- if(i===2)fold(x,h,x+d*.49,h+d*.49)
+ else if([15,25].includes(i)){fold(x+d/2,0,x+d/2,h);fold(x,h,x+d/2,h-Math.min(h*.48,d/2));fold(x+d/2,h-Math.min(h*.48,d/2),x+d,h)}
+ else flap(x,0,d,-Math.min(d*.48,w*.48),4);
+ flap(x,h,d,Math.min(d*.49,w*.48),4);
+ if(i===2)fold(x,h,x+Math.min(d*.49,w*.48),h+Math.min(d*.49,w*.48))
  }
  if(i===8)slot(w*.5,h*.43,w*.72,h*.57)
 }else if([6,10,12,20,24].includes(i)){
- let w=i===10?150:118,d=82,h=[6,10,12].includes(i)?(i===10?24:i===6?39:52):45;
+ const [w,d,h]=spec.size;
  if(i===20||i===24){
- tray(0,0,w,d,h,false);let y=d+h+16;
- rect(0,y,w,d);rect(0,y+d,w,h);rect(0,y+d+h,w,d);
+ tray(0,0,w,d,h,false);let y=d+h+16*unit;
+ rect(0,y,w,d);rect(0,y+d,w,h);mark();rect(0,y+d+h,w,d);
  fold(0,y+d,w,y+d);fold(0,y+d+h,w,y+d+h);
- if(i===24){rect(0,y+2*d+h,w,h);fold(0,y+2*d+h,w,y+2*d+h);for(let k of [.2,.8])slot(w*k,y+2*d+1.5*h,6,6)}
+ if(i===24){rect(0,y+2*d+h,w,h);fold(0,y+2*d+h,w,y+2*d+h);for(let k of [.2,.8])slot(w*k,y+2*d+1.5*h,6*unit,6*unit)}
  }else{
- tray(0,0,w,d,h,false);rect(0,-h-d,w,d);fold(0,-h,w,-h);flap(0,-h-d,w,-h*.8)
+ tray(0,0,w,d,h,false);mark();rect(0,-h-d,w,d);fold(0,-h,w,-h);flap(0,-h-d,w,-h*.8)
  for(const k of [-1,1]){
- let x=k<0?0:w;rect(x,-h-d,k*h*.65,d);fold(x,-h-d,x,-h);
- if(i!==10){rect(x+k*h,0,k*h,d);fold(x+k*h,0,x+k*h,d);slot(x-k*3,d/2,2,23)}
- for(let t of [0,d])flap(k<0?-h:w,t,h,t===0?-h*.62:h*.62)
+ let x=k<0?0:w;rect(x,-h-d,k*Math.min(h*.65,w*.48),d);fold(x,-h-d,x,-h);
+ if(i!==10){rect(x+k*h,0,k*h,d);fold(x+k*h,0,x+k*h,d);slot(x-k*3*unit,d/2,2*unit,23*unit)}
+ for(let t of [0,d])flap(k<0?-h:w,t,h,(t===0?-1:1)*Math.min(h*.62,w*.48))
  }
- if(i===10)for(let t of [0,1])rect(w+h+12+t*24,0,18,d)
+ if(i===10)for(let t of [0,1])rect(w+h+12*unit+t*h,0,h*.75,d)
  }
 }else if([5,11,23].includes(i)){
- tray(0,0,118,82,40,i!==23);wrap(-40,140,85,43,i===5?87:104,i!==23);
- if(i===11)slot(59,103,18,5);if(i===23)slot(59,103,26,8)
+ tray(0,0,W,D,H,i!==23);mark()
+ wrap(-H,layout.sleeveY,D+3*unit,H+3*unit,layout.length,i!==23)
+ if(i!==5)slot(W/2,D+H*.52,(i===11?18:26)*unit,5*unit)
 }else{
- let h=({3:36,4:33,14:50,21:47,22:62})[i],rigid=i>19;
- tray(0,0,118,82,h,!rigid,i===4);
- let x=118+(i===4?2*h:h)+(i===4?60:43);
- tray(x,0,122,86,23,!rigid,i===4);
- if(i===22)tray(x,135,110,74,13,false)
+ const rigid=i>19,b=i===4?2:1
+ tray(0,0,W,D,H,!rigid,i===4)
+ layout.lidX=W+b*(H+layout.lid)+12*unit
+ layout.insertY=D+4*unit+b*layout.lid+layout.insert+12*unit
+ mark();tray(layout.lidX,0,W+4*unit,D+4*unit,layout.lid,!rigid,i===4)
+ if(i===22)tray(layout.lidX,layout.insertY,W-8*unit,D-8*unit,layout.insert,false)
 }
-canvas.geometry={cuts,holes,i};
+canvas.geometry={cuts,holes,i,spec,layout,printed,unit};
 let pts=cuts.flat(),xs=pts.filter((_,j)=>!(j%2)),ys=pts.filter((_,j)=>j%2),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
-let k=Math.min(1040/w,725/h);ctx.translate(600-(x+w/2)*k,450-(y+h/2)*k);ctx.scale(k,k);
+ctx.save()
+ctx.fillStyle='#6246df';ctx.font='600 32px sans-serif';ctx.textAlign='center'
+ctx.fillText(spec.size.join(' × ')+' mm',600,59)
+ctx.restore()
+let k=Math.min(1040/w,704/h);ctx.translate(600-(x+w/2)*k,450-(y+h/2)*k);ctx.scale(k,k);
 ctx.lineWidth=3/k;ctx.lineJoin='round';ctx.strokeStyle='#39334e';
 function draw(p,fill){ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)ctx.lineTo(p[j],p[j+1]);if(fill){ctx.closePath();ctx.fill()}ctx.stroke()}
-cuts.forEach((p,j)=>{ctx.fillStyle=j===0?'#e4defe':'#fff';draw(p,true)});
+cuts.forEach((p,j)=>{ctx.fillStyle='#fff';draw(p,true)
+ canvas.coat(ctx,canvas.geometry,j,[[p[0],p[1]],[p[2],p[3]],[p.at(-2),p.at(-1)]],.94,0,k)
+ ctx.strokeStyle='#39334e';ctx.stroke()});
 ctx.fillStyle='#f7f7fc';for(const q of holes){ctx.beginPath();ctx.roundRect(...q,Math.min(q[3]*.4,4));ctx.fill();ctx.stroke()}
 ctx.strokeStyle='#fff';ctx.lineWidth=5/k;folds.forEach(p=>draw(p,false));ctx.lineWidth=3/k;ctx.strokeStyle='#6446ed';ctx.setLineDash([11/k,7/k]);folds.forEach(p=>draw(p,false))
 }
 // Allocate a full-size drawing only while its disclosure is open.
 document.querySelectorAll('canvas[data-net]').forEach(c=>{
  const card=c.closest('details')
- c.ensureDrawing=()=>{
-  if(c.width===1200&&c.geometry)return
+ c.defaults=sizes[+c.dataset.net]
+ c.spec={size:[...c.defaults],paper:0,ink:1,finish:0}
+ c.coat=window.packageSurface
+ c.ensureDrawing=(force=false)=>{
+  if(!force&&c.width===1200&&c.geometry)return
   c.width=1200;c.height=900;net(c,+c.dataset.net)
  }
  function sync(){

@@ -6,7 +6,7 @@ function rotate(p,a,b,r,origin=0,z=0){
 }
 const X=(p,r,y=0)=>rotate(p,1,2,r,y),Y=(p,r,x=0)=>rotate(p,0,2,r,x)
 function draw(ctx,net,t,yaw){
- const {cuts,holes,i}=net;
+ const {cuts,holes,i,layout,unit}=net;
  const stage=(a,b)=>ease((t-a)/(b-a)),body=stage(.04,.48),lift=stage(.39,.77),finish=stage(.71,1),cam=stage(0,.77)
  const carton=[0,1,2,7,8,9,13,15,16,17,18,19,25].includes(i),drawer=[5,11,23].includes(i),book=[20,24].includes(i),mailer=[6,10,12].includes(i)
  const w=cuts[0][2],d=cuts[0][5],h=Math.abs(cuts[1][2]),depth=cuts[1][2]-w;
@@ -32,7 +32,7 @@ function draw(ctx,net,t,yaw){
  const side=u>w&&u<w+depth||u>2*w+depth,roof=[7,19].includes(i),bag=[15,25].includes(i)
  if(v<0){
  const extent=roof?depth*.707:depth
- if(v< -extent)X(p,(roof?-1:1)*Q*stage(.66,.94)*(roof?.5:1),-extent)
+ if(v< -extent&&!bag&&!(i===9&&u>w+depth))X(p,(roof?-1:1)*Q*stage(.66,.94)*(roof?.5:1),-extent)
  if(!(i===9&&u>w+depth)&&!(roof&&side))X(p,bag?pi*lift:roof?Q*.5*finish:Q*(side?stage(.51,.69):finish))
  }
  if(v>d){
@@ -40,32 +40,32 @@ function draw(ctx,net,t,yaw){
  X(p,-Q*(side?stage(.48,.62):stage(.60,u<w?.79:.74)),d)
  }
  roll(p,u,w,depth)
- }else if(drawer&&v>126){
- p[0]+=40;p[1]-=140;roll(p,u+40,85,43);
+ }else if(drawer&&v>=layout.sleeveY){
+ p[0]+=h;p[1]-=layout.sleeveY;roll(p,u+h,d+3*unit,h+3*unit);
  // Align the sleeve beyond the tray before sliding it onto the long axis.
- const clear=stage(.08,.38),align=stage(.38,.68),slide=stage(.69,1),length=i===5?87:104
+ const clear=stage(.08,.38),align=stage(.38,.68),slide=stage(.69,1),length=layout.length,offset=length+16*unit
  rotate(p,0,1,-Q*align)
- p[0]+=-40-80*clear+(120+(w-length)/2)*slide
- p[1]+=140-56.5*align;p[2]+=41.5*align
+ p[0]+=-h+(h-offset)*clear+(offset+(w-length)/2)*slide
+ p[1]+=layout.sleeveY*(1-align)+(d+1.5*unit)*align;p[2]+=(h+1.5*unit)*align
  }else if(book&&v>d+h){
- const a=d+h+16;p[1]-=a
+ const a=d+h+16*unit;p[1]-=a
  if(v>a+2*d+h)X(p,Q*finish,2*d+h)
  if(v>a+d+h)X(p,Q*stage(.69,1),d+h)
  if(v>a+d)X(p,Q*stage(.53,.75),d)
- p[1]+=a*(1-stage(.12,.52));p[2]-=1.2*stage(0,.1)
+ p[1]+=a*(1-stage(.12,.52));p[2]-=1.2*unit*stage(0,.1)
  }else if(mailer&&v< -h){
  if(u<0||u>w)Y(p,(u<0?-1:1)*Q*lift,u<0?0:w)
  if(v< -h-d)X(p,-Q*lift,-h-d)
  X(p,-Q*stage(.73,1),-h);X(p,-Q*stage(.31,.61))
  }else if(i===10&&u>w+h){
- let n=u>w+h+33?1:0,a=w+h+12+n*24;Y(p,Q*stage(.06,.32),a);p[2]+=36*(stage(.18,.36)-stage(.59,.72));p[0]+=((n+1)*w/3-a)*stage(.36,.59)
+ let n=u>w+h+12*unit+h?1:0,a=w+h+12*unit+n*h;Y(p,Q*stage(.06,.32),a);p[2]+=h*1.5*(stage(.18,.36)-stage(.59,.72));p[0]+=((n+1)*w/3-a)*stage(.36,.59)
  }else if(!book&&!mailer&&!drawer&&u>w+(i===4?2*h:h)){
- let a=118+(i===4?2*h:h)+(i===4?60:43),mid=i===22&&v>110;
- p[0]-=a;p[1]-=mid?135:0;
- tray(p,u-a,v-(mid?135:0),mid?110:122,mid?74:86,mid?13:23,mid?1:-1)
+ let a=layout.lidX,mid=i===22&&v>=layout.insertY-layout.insert;
+ p[0]-=a;p[1]-=mid?layout.insertY:0;
+ tray(p,u-a,v-(mid?layout.insertY:0),mid?w-8*unit:w+4*unit,mid?d-8*unit:d+4*unit,mid?layout.insert:layout.lid,mid?1:-1)
  const align=mid?stage(.37,.58):stage(.49,.81)
- p[0]+=a*(1-align)+(mid?4:-2)*align;p[1]+=(mid?135:0)*(1-align)+(mid?4:-2)*align
- p[2]+=mid?(h+20)*body-34*stage(.58,.77):(h+48)*body-47*stage(.81,1)
+ p[0]+=a*(1-align)+(mid?4:-2)*unit*align;p[1]+=(mid?layout.insertY:0)*(1-align)+(mid?4:-2)*unit*align
+ p[2]+=mid?h*(1.4*body-.63*stage(.58,.77)):(h+2*layout.lid)*body-(2*layout.lid-unit)*stage(.81,1)
  }else tray(p,u,v,w,d,h)
  if(carton)Y(p,-.49*cam+yaw);else rotate(p,0,1,-.51*cam+yaw);X(p,(carton?-.42:.94)*cam)
  return p
@@ -77,11 +77,11 @@ function draw(ctx,net,t,yaw){
  let windows=holes.filter(([x,y,W,H])=>x>=l&&x+W<=r&&y>=a&&y+H<=b).map(([x,y,W,H])=>[[x,y],[x+W,y],[x+W,y+H],[x,y+H]].map(([x,y])=>point(x,y,u,v)))
  let A=pts[0],B=pts[1],D=pts.at(-1),e=B.map((x,k)=>x-A[k]),f=D.map((x,k)=>x-A[k]),[nx,ny,nz]=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]]
  let lum=(nz-.54*nx-.9*ny)*Math.sign(nz)/(Math.hypot(nx,ny,nz)||1)
- const inner=carton?(u>2*w+2*depth||v< -depth||v>d+depth||v<0&&sidePanel()||v>d&&sidePanel()):(!drawer||v<126)&&(u<0||u>w)&&(v<0||v>d)&&b-a<h&&r-l<=h
+ const inner=carton?(u>2*w+2*depth||v< -depth||v>d+depth||v<0&&sidePanel()||v>d&&sidePanel()):(!drawer||v<layout.sleeveY)&&(u<0||u>w)&&(v<0||v>d)&&b-a<h&&r-l<=h
  function sidePanel(){return u>w&&u<w+depth||u>2*w+depth}
- const bias=inner?-.23*stage(.48,.83):0
+ const bias=inner?-.23*unit*stage(.48,.83):0
  for(const ring of [pts,...windows])for(const p of ring)p[2]+=bias
- return {pts,windows,normal:[nx,ny,nz],lum,accent:carton?v<0||n===1:drawer?v>126:book?v>d+h:mailer?v< -h:u>w+(i===4?2*h:h)}
+ return {n,basis:[pts[0],pts[1],pts.at(-1)],pts,windows,normal:[nx,ny,nz],lum}
  })
  // A centroid sort fails when a long flap crosses an edge in projection.
  // Split straddling polygons and their openings at each separating plane.
@@ -117,8 +117,8 @@ function draw(ctx,net,t,yaw){
  ctx.beginPath()
  for(let pts of [f.pts,...f.windows]){pts.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
  let L=Math.max(-1,Math.min(1.4,f.lum))
- ctx.fillStyle=f.accent?'hsl(250 82% '+(54+13*L)+'%)':'hsl(244 48% '+(81+12*L)+'%)'
- ctx.fill('evenodd');ctx.strokeStyle='#453389';ctx.lineWidth=1.65/k;if(f.outline){
+ window.packageSurface(ctx,net,f.n,f.basis,L,yaw+t*.28,k)
+ ctx.strokeStyle='#453389';ctx.lineWidth=1.65/k;if(f.outline){
  ctx.save();ctx.clip('evenodd');ctx.beginPath();f.outline.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke();ctx.restore()
  }else ctx.stroke()
  }
@@ -135,8 +135,64 @@ function tick(now){t=Math.max(0,Math.min(1,(now-start)/5600));paint();if(t<1)raf
 play.onclick=()=>{if(raf)return stop();if(t===1)t=0;start=performance.now()-5600*t;play.textContent='일시정지';raf=requestAnimationFrame(tick)}
 slider.oninput=()=>{t=slider.value/1000;stop();paint()}
 turn.oninput=paint;q('header button').onclick=()=>dialog.close();dialog.onclose=()=>{if(!dialog.open)stop()}
+dialog.querySelector('header').insertAdjacentHTML('afterend','<div class="work"><div class="preview"></div><div class="settings"></div></div>')
+const preview=q('.preview'),panel=q('.settings'),stageCanvas=q('canvas')
+preview.append(stageCanvas,q('.transport'),q('label'))
+preview.insertAdjacentHTML('afterbegin','<div class="tabs"><button aria-pressed="true">입체</button><button aria-pressed="false">전개도</button><small></small></div>')
+stageCanvas.insertAdjacentHTML('afterend','<canvas hidden width="1200" height="900" aria-label="치수를 적용한 전개도"></canvas>')
+const flat=q('canvas[hidden]'),tabs=[...preview.querySelectorAll('button[aria-pressed]')]
+panel.innerHTML=`<div class="toolrow"><b>본체 치수 · mm</b><button class="reset">초기화</button></div>
+<div class="dims">${['가로','세로','높이'].map(s=>'<label>'+s+'<input inputmode="decimal" type="number" min="1" max="9999" step="0.1" required></label>').join('')}</div>
+<small role="alert"></small>
+${['종이','인쇄','후가공'].map((name,i)=>'<label>'+name+'<select>'+window.packOptions[i].map(s=>'<option>'+s+'</option>').join('')+'</select></label>').join('')}
+<div class="specnote">세로는 앞뒤 폭입니다. 손잡이와 지붕은 높이에서 제외합니다. 로고에 박을 적용해도 아래 선에는 인쇄색이 남습니다.</div>`
+q('p').textContent='색과 질감은 화면용 예시입니다. 전개도는 접착 여유와 종이 두께를 보정하기 전의 참고용 도면입니다.'
+let source
+const inputs=[...panel.querySelectorAll('input')],selects=[...panel.querySelectorAll('select')],keys=['paper','ink','finish']
+function tab(isFlat){
+ stop();flat.hidden=!isFlat;stageCanvas.hidden=isFlat
+ q('.transport').hidden=turn.parentElement.hidden=isFlat
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===+isFlat))
+ if(isFlat){
+  const fc=flat.getContext('2d');fc.clearRect(0,0,1200,900);fc.drawImage(source,0,0)
+ }else{t=1;stop();paint()}
+}
+tabs[0].onclick=()=>tab(false);tabs[1].onclick=()=>tab(true)
+function refresh(){
+ const invalid=inputs.some(el=>!el.validity.valid)
+ panel.querySelector('small').textContent=invalid?'1~9,999 mm 사이에서 소수 첫째 자리까지 입력하세요.':''
+ if(!invalid)source.spec.size=inputs.map(el=>el.valueAsNumber)
+ selects.forEach((s,i)=>source.spec[keys[i]]=s.selectedIndex)
+ source.ensureDrawing(true);model=source.geometry
+ q('.tabs small').textContent=source.spec.size.join(' × ')+' mm'
+ if(!flat.hidden)tab(true);else paint()
+}
+function sync(){
+ inputs.forEach((el,i)=>el.value=source.spec.size[i])
+ selects.forEach((el,i)=>el.selectedIndex=source.spec[keys[i]])
+ panel.querySelector('small').textContent=''
+}
+panel.oninput=refresh
+q('.reset').onclick=()=>{
+ source.spec={size:[...source.defaults],paper:0,ink:1,finish:0}
+ turn.value=0;sync();refresh();tab(!flat.hidden)
+}
+function openCard(card,animate){
+ stop();turn.value=0;source=card.querySelector('canvas');source.ensureDrawing();model=source.geometry
+ q('strong').textContent=card.querySelector('strong').textContent
+ q('.tabs small').textContent=source.spec.size.join(' × ')+' mm'
+ sync();dialog.showModal();dialog.scrollTop=0
+ flat.hidden=true;stageCanvas.hidden=false
+ stageCanvas.width=Math.min(1200,3*Math.ceil(stageCanvas.clientWidth*Math.min(Math.max(devicePixelRatio,1.5),2)/3))
+ stageCanvas.height=stageCanvas.width*2/3
+ tab(false)
+ if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t=0;paint();play.click()}
+}
 document.querySelectorAll('.models details').forEach(card=>{
  const btn=document.createElement('button');btn.className='fold';btn.textContent='조립 모션';card.querySelector('.drawing').append(btn)
- btn.onclick=()=>{stop();t=0;turn.value=0;const netCanvas=card.querySelector('canvas');netCanvas.ensureDrawing?.();model=netCanvas.geometry;q('strong').textContent=card.querySelector('strong').textContent+' 조립';dialog.showModal();const c=q('canvas');c.width=Math.min(1200,3*Math.ceil(c.clientWidth*Math.min(devicePixelRatio,2)/3));c.height=c.width*2/3;paint();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()}
+ const edit=document.createElement('button');edit.className='configure';edit.textContent='치수 · 종이 · 후가공 설정'
+ card.querySelector('.drawing').after(edit)
+ btn.onclick=()=>openCard(card,true)
+ edit.onclick=()=>openCard(card,false)
 })
 })();
