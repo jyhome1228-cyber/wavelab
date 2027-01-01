@@ -20,7 +20,7 @@ function grain(id){
  }
  c.putImageData(pixels,0,0);tiles.set(id,tile);return tile
 }
-window.packageSurface=(ctx,net,n,[A,B,C],light,angle,k)=>{
+window.packageSurface=(ctx,net,n,[A,B,C],light,angle,k,rings)=>{
  const {paper,ink,finish}=net.spec
  const fill=color=>{ctx.fillStyle=color;ctx.fill('evenodd')}
  ctx.save();ctx.clip('evenodd')
@@ -39,10 +39,47 @@ window.packageSurface=(ctx,net,n,[A,B,C],light,angle,k)=>{
  }
  const ax=B[0]-A[0],ay=B[1]-A[1],bx=C[0]-A[0],by=C[1]-A[1]
  if(Math.abs(ax*by-ay*bx)<1e-6){ctx.restore();return}
+ const screen=ctx.getTransform()
  ctx.transform(ax,ay,bx,by,A[0],A[1])
- if(net.printed.has(n)){
- if([5,11,23].includes(net.i)){ctx.translate(1,0);ctx.rotate(Math.PI/2)}
- else if([6,10,12,20,24].includes(net.i)){ctx.translate(0,1);ctx.scale(1,-1)}
+ const design=net.spec.art?.get(n)
+ const turn=[5,11,23].includes(net.i)&&net.printed.has(n)
+ const flip=[6,10,12,20,24].includes(net.i)&&net.printed.has(n)
+ if(turn){ctx.translate(1,0);ctx.rotate(Math.PI/2)}
+ if(flip){ctx.translate(0,1);ctx.scale(1,-1)}
+ if(rings){
+  const hits=ctx.canvas.dataset.net===undefined?net.hits:net.flatHits
+  const inv=ctx.getTransform().inverse()
+  if(hits&&Number.isFinite(inv.a))hits.push({n,inv,rings:rings.map(r=>r.map(([x,y])=>screen.transformPoint({x,y})))})
+ }
+ if(design){
+  const p=net.cuts[n],xs=p.filter((_,j)=>j%2===0),ys=p.filter((_,j)=>j%2)
+  const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys)
+  const W=turn?h:w,H=turn?w:h,im=design.image
+  const s=Math.min(W/im.width,H/im.height)*design.scale/100
+  ctx.save();ctx.translate(design.x/100,design.y/100);ctx.scale(1/W,1/H);ctx.rotate(design.rotation*Math.PI/180)
+  const width=im.width*s,height=im.height*s
+  const frame=[-width/2,-height/2,width,height]
+  if(finish===3||finish===4){
+   const delta=(finish===3?1:-1)*Math.min(W,H)*.009
+   ctx.drawImage(design.shadow,frame[0]+delta,frame[1]+delta,width,height)
+   ctx.drawImage(design.highlight,frame[0]-delta,frame[1]-delta,width,height)
+  }
+  ctx.drawImage(im,...frame)
+  if(finish===1||finish===2||finish===5||finish===3||finish===4){
+   const fx=design.fx,brush=fx.getContext('2d')
+   brush.globalCompositeOperation='copy';brush.drawImage(im,0,0,fx.width,fx.height)
+   brush.globalCompositeOperation='source-in'
+   const colors=finish===1?['#643b13','#e0a337','#fff6bf','#8b4b14','#ffdf78']:finish===2?['#464656','#a7b0bc','#ffffff','#696974','#edf2ff']:finish===5?['#24174333','#24174300','#ffffffaf','#24174300','#24174333']:['#00000033','#ffffff22']
+   const shift=(beam-.5)*fx.width
+   const g=brush.createLinearGradient(shift,0,fx.width+shift,fx.height*.3)
+   colors.forEach((v,j)=>g.addColorStop(j/(colors.length-1),v))
+   brush.fillStyle=g;brush.fillRect(0,0,fx.width,fx.height)
+   ctx.drawImage(fx,...frame)
+  }
+  ctx.restore()
+ }else if(net.printed.has(n)&&!net.spec.art?.size){
+
+
  const pos=net.i===8?.849:.47
  const size=net.spec.size
  const aspect=[5,11,23].includes(net.i)?net.layout.length/size[1]:size[0]/(net.cuts[0][5])

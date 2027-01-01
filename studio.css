@@ -34,3 +34,40 @@
 .catalog .assembly .tabs button{padding:7px 10px}
 .catalog .assembly header{margin-bottom:6px}
 }
+.customPanel{min-width:0}
+.assembly .mode,.assembly .actions{display:flex;gap:6px}
+.assembly .mode{margin-bottom:10px}
+.assembly .mode button,.assembly .actions button{flex:1;font-size:14px;padding:9px 1px}
+.assembly .mode button[aria-pressed=true]{background:#f1edff;color:#5635d7;border-color:#7454ec}
+.assembly .customPanel .toQuote{display:block;background:#6546e9;color:white;border:none;width:100%;padding:13px 0;margin-top:14px;font-size:15px;font-weight:600}
+.customPanel small{display:block;font-size:12px;line-height:1.55;color:#55516b;word-break:keep-all;overflow-wrap:anywhere;margin-top:7px}
+.customPanel small:empty{margin:0}
+.assembly .art label{margin:8px 0;font-size:14px}
+.assembly .art select{width:100%;min-width:0}
+.assembly .art .pick{display:block;position:relative;text-align:center;color:#5839cf;background:#f4f1ff;border:1px dashed #8772d7;padding:12px 0;cursor:pointer}
+.assembly .pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.pick:focus-within{outline:2px solid #442ab6}
+.assembly .moves label{display:grid;grid-template-columns:62px minmax(0,1fr) 42px;gap:4px;align-items:center;font-size:13px;margin:4px 0}
+.moves span{text-align:right;font-variant-numeric:tabular-nums}
+.assembly .moves input{width:100%;margin:0}
+.assembly .actions button:disabled{color:#827f90;cursor:default}
+.assembly:has(.art:not([hidden])) .preview canvas{touch-action:none;cursor:grab}
+.assembly:has(.art:not([hidden])) .preview canvas:active{cursor:grabbing}
+@media(max-width:780px){
+.assembly .mode{margin:8px 0}
+.assembly .art label:has(select){display:grid;grid-template-columns:76px minmax(0,1fr)}
+.assembly .art select{margin:0;height:38px}
+.assembly .art .pick{padding:9px 0}
+.assembly .art label{margin:4px 0}
+.assembly .art .moves label{margin:0}
+.assembly .preview canvas{height:min(26dvh,270px)}
+.assembly .customPanel .toQuote{margin-top:10px}
+.assembly .moves input{height:32px}
+}
+.assembly .art label:has(.face){display:grid;align-items:center;grid-template-columns:74px minmax(0,1fr);gap:0}
+.assembly .art .face{margin:0}
+@media(max-width:780px){
+.assembly .art small:last-child{display:none}
+.assembly .work:has(.art:not([hidden])) .preview canvas{height:clamp(160px,24dvh,260px)}
+.assembly .customPanel .toQuote{padding:11px 0}
+}

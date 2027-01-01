@@ -44,6 +44,7 @@ function restoreDraft(){
 }
 
 restoreDraft();
+window.applyPackageSpec?.();
 form?.addEventListener('input',event=>{
   if(event.target?.name==='phone')event.target.value=normalisePhone(event.target.value);
   clearNotice();
@@ -95,6 +96,7 @@ form?.addEventListener('submit',async(event)=>{
     await addDoc(collection(db,'projectRequests'),data);
     localStorage.removeItem(DRAFT_KEY);
     form.reset();
+    if(window.applyPackageSpec){document.querySelector("#quoteSpec").hidden=true;history.replaceState(null,"",location.pathname+location.search)}
     const emailRadio=form.querySelector('[name="contactMethod"][value="이메일"]');
     if(emailRadio)emailRadio.checked=true;
     showNotice('문의가 정상적으로 접수되었습니다. 보내주신 내용을 검토한 후 연락드리겠습니다.','success');

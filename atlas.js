@@ -96,7 +96,7 @@ if([0,1,2,7,8,9,13,15,16,17,18,19,25].includes(i)){
  mark();tray(layout.lidX,0,W+4*unit,D+4*unit,layout.lid,!rigid,i===4)
  if(i===22)tray(layout.lidX,layout.insertY,W-8*unit,D-8*unit,layout.insert,false)
 }
-canvas.geometry={cuts,holes,i,spec,layout,printed,unit};
+canvas.geometry={cuts,holes,i,spec,layout,printed,unit,flatHits:[]};
 let pts=cuts.flat(),xs=pts.filter((_,j)=>!(j%2)),ys=pts.filter((_,j)=>j%2),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
 ctx.save()
 ctx.fillStyle='#6246df';ctx.font='600 32px sans-serif';ctx.textAlign='center'
@@ -106,7 +106,9 @@ let k=Math.min(1040/w,704/h);ctx.translate(600-(x+w/2)*k,450-(y+h/2)*k);ctx.scal
 ctx.lineWidth=3/k;ctx.lineJoin='round';ctx.strokeStyle='#39334e';
 function draw(p,fill){ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)ctx.lineTo(p[j],p[j+1]);if(fill){ctx.closePath();ctx.fill()}ctx.stroke()}
 cuts.forEach((p,j)=>{ctx.fillStyle='#fff';draw(p,true)
- canvas.coat(ctx,canvas.geometry,j,[[p[0],p[1]],[p[2],p[3]],[p.at(-2),p.at(-1)]],.94,0,k)
+ const sx=p.filter((_,i)=>!(i%2)),sy=p.filter((_,i)=>i%2)
+ const x=Math.min(...sx),y=Math.min(...sy)
+ canvas.coat(ctx,canvas.geometry,j,[[x,y],[Math.max(...sx),y],[x,Math.max(...sy)]],.94,0,k,[p.reduce((a,x,i)=>{if(!(i%2))a.push([x,p[i+1]]);return a},[])])
  ctx.strokeStyle='#39334e';ctx.stroke()});
 ctx.fillStyle='#f7f7fc';for(const q of holes){ctx.beginPath();ctx.roundRect(...q,Math.min(q[3]*.4,4));ctx.fill();ctx.stroke()}
 ctx.strokeStyle='#fff';ctx.lineWidth=5/k;folds.forEach(p=>draw(p,false));ctx.lineWidth=3/k;ctx.strokeStyle='#6446ed';ctx.setLineDash([11/k,7/k]);folds.forEach(p=>draw(p,false))

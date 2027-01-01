@@ -6,7 +6,7 @@ function rotate(p,a,b,r,origin=0,z=0){
 }
 const X=(p,r,y=0)=>rotate(p,1,2,r,y),Y=(p,r,x=0)=>rotate(p,0,2,r,x)
 function draw(ctx,net,t,yaw){
- const {cuts,holes,i,layout,unit}=net;
+ net.hits=[];const {cuts,holes,i,layout,unit}=net;
  const stage=(a,b)=>ease((t-a)/(b-a)),body=stage(.04,.48),lift=stage(.39,.77),finish=stage(.71,1),cam=stage(0,.77)
  const carton=[0,1,2,7,8,9,13,15,16,17,18,19,25].includes(i),drawer=[5,11,23].includes(i),book=[20,24].includes(i),mailer=[6,10,12].includes(i)
  const w=cuts[0][2],d=cuts[0][5],h=Math.abs(cuts[1][2]),depth=cuts[1][2]-w;
@@ -81,7 +81,7 @@ function draw(ctx,net,t,yaw){
  function sidePanel(){return u>w&&u<w+depth||u>2*w+depth}
  const bias=inner?-.23*unit*stage(.48,.83):0
  for(const ring of [pts,...windows])for(const p of ring)p[2]+=bias
- return {n,basis:[pts[0],pts[1],pts.at(-1)],pts,windows,normal:[nx,ny,nz],lum}
+ return {n,basis:[[l,a],[r,a],[l,b]].map(([x,y])=>point(x,y,u,v)),pts,windows,normal:[nx,ny,nz],lum}
  })
  // A centroid sort fails when a long flap crosses an edge in projection.
  // Split straddling polygons and their openings at each separating plane.
@@ -117,7 +117,7 @@ function draw(ctx,net,t,yaw){
  ctx.beginPath()
  for(let pts of [f.pts,...f.windows]){pts.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
  let L=Math.max(-1,Math.min(1.4,f.lum))
- window.packageSurface(ctx,net,f.n,f.basis,L,yaw+t*.28,k)
+ window.packageSurface(ctx,net,f.n,f.basis,L,yaw+t*.28,k,[f.pts,...f.windows])
  ctx.strokeStyle='#453389';ctx.lineWidth=1.65/k;if(f.outline){
  ctx.save();ctx.clip('evenodd');ctx.beginPath();f.outline.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke();ctx.restore()
  }else ctx.stroke()
@@ -129,7 +129,7 @@ dialog.innerHTML='<header><strong></strong><button type="button">닫기</button>
 document.body.append(dialog)
 const q=s=>dialog.querySelector(s),ctx=q('canvas').getContext('2d'),play=q('.play'),slider=q('input'),turn=q('label input')
 let model,t=0,raf=0,start;
-function paint(){draw(ctx,model,t,+turn.value*pi/180);slider.value=Math.round(t*1000);q('output').textContent=Math.round(t*100)+'%'}
+function paint(){draw(ctx,model,t,+turn.value*pi/180);if(flat.hidden)editor.highlight();slider.value=Math.round(t*1000);q('output').textContent=Math.round(t*100)+'%'}
 function stop(){cancelAnimationFrame(raf);raf=0;play.textContent=t===1?'다시 재생':'재생'}
 function tick(now){t=Math.max(0,Math.min(1,(now-start)/5600));paint();if(t<1)raf=requestAnimationFrame(tick);else stop()}
 play.onclick=()=>{if(raf)return stop();if(t===1)t=0;start=performance.now()-5600*t;play.textContent='일시정지';raf=requestAnimationFrame(tick)}
@@ -141,11 +141,11 @@ preview.append(stageCanvas,q('.transport'),q('label'))
 preview.insertAdjacentHTML('afterbegin','<div class="tabs"><button aria-pressed="true">입체</button><button aria-pressed="false">전개도</button><small></small></div>')
 stageCanvas.insertAdjacentHTML('afterend','<canvas hidden width="1200" height="900" aria-label="치수를 적용한 전개도"></canvas>')
 const flat=q('canvas[hidden]'),tabs=[...preview.querySelectorAll('button[aria-pressed]')]
-panel.innerHTML=`<div class="toolrow"><b>본체 치수 · mm</b><button class="reset">초기화</button></div>
+panel.innerHTML=`<div class="toolrow"><b>본체 치수 · mm</b><button class="reset">사양 초기화</button></div>
 <div class="dims">${['가로','세로','높이'].map(s=>'<label>'+s+'<input inputmode="decimal" type="number" min="1" max="9999" step="0.1" required></label>').join('')}</div>
 <small role="alert"></small>
 ${['종이','인쇄','후가공'].map((name,i)=>'<label>'+name+'<select>'+window.packOptions[i].map(s=>'<option>'+s+'</option>').join('')+'</select></label>').join('')}
-<div class="specnote">세로는 앞뒤 폭입니다. 손잡이와 지붕은 높이에서 제외합니다. 로고에 박을 적용해도 아래 선에는 인쇄색이 남습니다.</div>`
+<div class="specnote">세로는 앞뒤 폭입니다. 손잡이와 지붕은 높이에서 제외합니다. 업로드한 그림은 원본 색상으로 표시하며 박은 불투명 영역에 적용합니다.</div>`
 q('p').textContent='색과 질감은 화면용 예시입니다. 전개도는 접착 여유와 종이 두께를 보정하기 전의 참고용 도면입니다.'
 let source
 const inputs=[...panel.querySelectorAll('input')],selects=[...panel.querySelectorAll('select')],keys=['paper','ink','finish']
@@ -154,7 +154,7 @@ function tab(isFlat){
  q('.transport').hidden=turn.parentElement.hidden=isFlat
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===+isFlat))
  if(isFlat){
-  const fc=flat.getContext('2d');fc.clearRect(0,0,1200,900);fc.drawImage(source,0,0)
+  const fc=flat.getContext('2d');fc.clearRect(0,0,1200,900);fc.drawImage(source,0,0);editor.highlight()
  }else{t=1;stop();paint()}
 }
 tabs[0].onclick=()=>tab(false);tabs[1].onclick=()=>tab(true)
@@ -163,7 +163,7 @@ function refresh(){
  panel.querySelector('small').textContent=invalid?'1~9,999 mm 사이에서 소수 첫째 자리까지 입력하세요.':''
  if(!invalid)source.spec.size=inputs.map(el=>el.valueAsNumber)
  selects.forEach((s,i)=>source.spec[keys[i]]=s.selectedIndex)
- source.ensureDrawing(true);model=source.geometry
+ source.ensureDrawing(true);model=source.geometry;source.syncSample?.()
  q('.tabs small').textContent=source.spec.size.join(' × ')+' mm'
  if(!flat.hidden)tab(true);else paint()
 }
@@ -174,23 +174,30 @@ function sync(){
 }
 panel.oninput=refresh
 q('.reset').onclick=()=>{
- source.spec={size:[...source.defaults],paper:0,ink:1,finish:0}
- turn.value=0;sync();refresh();tab(!flat.hidden)
+ source.spec={...source.spec,size:[...source.defaults],paper:0,ink:1,finish:0}
+ turn.value=0;sync();refresh();editor.init(source);tab(!flat.hidden)
 }
 function openCard(card,animate){
  stop();turn.value=0;source=card.querySelector('canvas');source.ensureDrawing();model=source.geometry
  q('strong').textContent=card.querySelector('strong').textContent
  q('.tabs small').textContent=source.spec.size.join(' × ')+' mm'
  sync();dialog.showModal();dialog.scrollTop=0
- flat.hidden=true;stageCanvas.hidden=false
+ editor.init(source);flat.hidden=true;stageCanvas.hidden=false
  stageCanvas.width=Math.min(1200,3*Math.ceil(stageCanvas.clientWidth*Math.min(Math.max(devicePixelRatio,1.5),2)/3))
  stageCanvas.height=stageCanvas.width*2/3
  tab(false)
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t=0;paint();play.click()}
 }
+const editor=window.createArtworkEditor({dialog,panel,flat,stageCanvas,refresh,stop,inputs,tab})
 document.querySelectorAll('.models details').forEach(card=>{
+ const sample=card.querySelector('.guide a[href="request.html"]')
+ function syncSample(){
+  const canvas=card.querySelector('canvas'),{size,paper,ink,finish}=canvas.spec
+  sample.href='request.html#sample='+[+canvas.dataset.net,...size,paper,ink,finish].join(',')
+ }
+ if(sample){syncSample();sample.addEventListener('click',syncSample);card.querySelector('canvas').syncSample=syncSample}
  const btn=document.createElement('button');btn.className='fold';btn.textContent='조립 모션';card.querySelector('.drawing').append(btn)
- const edit=document.createElement('button');edit.className='configure';edit.textContent='치수 · 종이 · 후가공 설정'
+ const edit=document.createElement('button');edit.className='configure';edit.textContent='치수 · 소재 · 디자인 편집'
  card.querySelector('.drawing').after(edit)
  btn.onclick=()=>openCard(card,true)
  edit.onclick=()=>openCard(card,false)
