@@ -1,0 +1,40 @@
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px;align-items:start}
+.shelf .models details{border:0;scroll-margin-top:100px}
+.shelf .models summary{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:0;align-items:center}
+.shelf .models summary img{grid-column:1/-1;width:100%;height:auto;margin-bottom:9px}
+.shelf .models summary small{font-weight:500}
+.models summary strong{grid-column:1;font-weight:600}
+.shelf .models summary:after{grid-column:2;grid-row:2/4;font-size:26px;font-weight:400}
+.shelf .models .guide{padding:18px 0 10px}
+.shelf .models h2{font-size:17px}
+.shelf .models .guide p{font-size:15px;margin:10px 0!important}
+.models .guide a{font-size:14px}
+.drawing{background:#f7f7fc;margin-top:16px;text-align:center}
+.drawing canvas{width:100%;display:block}
+.shelf .drawing button{background:transparent;color:#5b44cc;padding:6px 12px 16px;font-size:14px}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:#514f5f;margin:12px 0 26px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:'';width:26px;border-top:2px solid #39334e}
+.legend span+span:before{border-top:2px dashed #6446ed}
+.shelf .legend p{font-size:14px;flex:1 1 450px}
+.catalog dialog{margin:auto;border:0;width:min(960px,94vw);padding:18px;color:#191824;background:white;max-height:95dvh}
+.catalog dialog::backdrop{background:#17152c99}
+.catalog dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.catalog dialog button{background:white;border:1px solid #dedbe5;font:inherit;padding:6px 12px;cursor:pointer;color:#191824}
+.catalog dialog img{display:block;width:100%;max-height:68dvh;object-fit:contain;background:#f7f7fc}
+.catalog dialog .legend{margin:12px 0 0}
+.stock figure{margin:-26px -26px 16px}
+.stock figure img{display:block;width:100%;height:auto;aspect-ratio:1.76;object-fit:cover;background:#fafafa}
+.stock figcaption{padding:12px 26px 0;font-size:13px;color:#5f557b}
+.stock .unavailable{display:block;padding:22px 0;background:#ece9fa}
+.stock label{min-height:38px}
+.millnav,#mills a{display:inline-block;color:#5d41db!important;margin-top:16px}
+#mills{margin-top:84px;scroll-margin-top:105px}
+.shelf #mills>h2{margin:10px 0;font-size:30px}
+#mills h3{font-size:20px;margin:36px 0 0;border-bottom:1px solid #c6c3d2;padding-bottom:16px}
+#mills summary{justify-content:flex-start}
+#mills summary small{font-weight:500}
+#mills details div{padding-bottom:24px;max-width:670px}
+#mills details p{padding:8px 0 0}
+@media(max-width:960px){.models{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.models{grid-template-columns:1fr;gap:30px}.shelf .models summary{font-size:18px}#mills summary{flex-wrap:wrap}#mills summary small{min-width:auto;font-size:12px}}
