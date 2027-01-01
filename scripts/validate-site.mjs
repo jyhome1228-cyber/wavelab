@@ -36,22 +36,34 @@ function checkSeo(page,html){
 for(const page of pages){const full=path.join(root,page);if(!fs.existsSync(full)){errors.push(`Missing page: ${page}`);continue}const html=fs.readFileSync(full,'utf8');if(!html.includes('data-dev-header'))errors.push(`${page}: missing shared header`);if(!html.includes('data-dev-footer'))errors.push(`${page}: missing shared footer`);if(!html.includes('dev-shell.js'))errors.push(`${page}: missing dev-shell.js`);checkLocalRefs(page,html);checkSeo(page,html)}
 
 const shell=fs.readFileSync(path.join(root,'dev-shell.js'),'utf8');
-if(!shell.includes('universal-web-system.css'))errors.push('dev-shell.js: universal web design system is not injected globally');
-if(!shell.includes('site-polish.css'))errors.push('dev-shell.js: final site polish is not injected globally');
-if(!shell.includes('motion-widgets.css'))errors.push('dev-shell.js: motion widget layer is not injected globally');
-if(!shell.includes('alignment-system.css'))errors.push('dev-shell.js: shared alignment system is not injected globally');
-if(!shell.includes('light-theme.css'))errors.push('dev-shell.js: light theme is not injected globally');
-if(!shell.includes('solution-custom-fit.css'))errors.push('dev-shell.js: tailored workflow section stylesheet is not injected');
+const packagingHome=fs.readFileSync(path.join(root,'index.html'),'utf8');
+for(const sheet of ['aesost-manyfast-final.css','light-theme.css','packaging.css']){
+  if(!packagingHome.includes(sheet)||!fs.existsSync(path.join(root,sheet)))errors.push('Missing home stylesheet '+sheet);
+}
+if(!shell.includes('aesost-manyfast-final.css')||!shell.includes('solutionFitCopy'))errors.push('Missing shared style or solution content');
+for(const id of ['about','portfolio','package','paper','process','magazine','class','contact']){
+  if(!shell.includes('index.html#'+id+'"')||!packagingHome.includes('id="'+id+'"'))errors.push('Missing packaging navigation target '+id);
+}
+const packagingImages=new Set([...packagingHome.matchAll(/src="(works\/[\w-]+\.webp)"/g)].map(m=>m[1]));
+if(packagingImages.size<9)errors.push('Expected nine distinct portfolio images');
+for(const img of packagingImages)if(!fs.existsSync(path.join(root,img)))errors.push('Missing '+img);
+
+
+
+
+
+
+
 if(!shell.includes('solutionFitCopy')||!shell.includes('BUILT AROUND YOUR WORKFLOW'))errors.push('dev-shell.js: tailored workflow messaging is missing');
 if(!shell.includes('aesost-logo-dark.svg'))errors.push('dev-shell.js: dark logo variant is not used for light theme');
-if(!shell.includes('custom-development.css')||!shell.includes('CUSTOM DEVELOPMENT'))errors.push('dev-shell.js: global custom development message is missing');
+
 const fitPages=['solution-solodesk.html','solution-b2b-inquiry.html','solution-company-cms.html','solution-client-portal.html','solution-booking-os.html','solution-vendor-desk.html','solution-membership-admin.html','solution-support-desk.html','solution-project-room.html','solution-quote-flow.html'];for(const page of fitPages)if(!shell.includes(`'${page}':{title:`))errors.push(`dev-shell.js: missing tailored workflow copy for ${page}`);
 
 const qaFinal=fs.readFileSync(path.join(root,'qa-final.css'),'utf8');
 if(!qaFinal.includes('.dev-brand')||!qaFinal.includes('.page-hero-grid.shell')||!qaFinal.includes('.services-page .solution-stack'))errors.push('qa-final.css: final brand/layout QA contract is incomplete');
-for(const [label,pattern] of [['1040 content container',/--ds-content:1040px/],['1280 wide container',/--ds-wide:1280px/],['40px page title',/font-size:40px!important/],['28px section title',/font-size:28px!important/]])if(!pattern.test(qaFinal))errors.push(`qa-final.css: missing ${label}`);
+for(const [label,pattern] of [['1280 content container',/--ds-content:1280px/],['1280 wide container',/--ds-wide:1280px/],['38px page title',/\.page-title,[^{]*\{[^}]*font-size:38px!important/],['28px section title',/font-size:28px!important/]])if(!pattern.test(qaFinal))errors.push(`qa-final.css: missing ${label}`);
 const alignment=fs.readFileSync(path.join(root,'alignment-system.css'),'utf8');if(!alignment.includes('.shell.solution-intro-grid'))errors.push('alignment-system.css: solution detail intro grid must preserve shared shell width');if(/\.section-head,\s*\.solution-intro-grid[\s\S]{0,220}width:100%!important/.test(alignment))errors.push('alignment-system.css: solution intro grid must not be expanded to viewport width');
-const solutionsIndex=fs.readFileSync(path.join(root,'system-solutions.html'),'utf8');if(!solutionsIndex.includes('solutions-index.css'))errors.push('system-solutions.html: missing solutions index stylesheet');
+const solutionsIndex=fs.readFileSync(path.join(root,'system-solutions.html'),'utf8');if(!solutionsIndex.includes('system-solutions-clean.css')||!fs.existsSync(path.join(root,'system-solutions-clean.css')))errors.push('system-solutions.html: missing solutions index stylesheet');
 const projectRoom=fs.readFileSync(path.join(root,'solution-project-room.html'),'utf8');if(!projectRoom.includes('project-room.css'))errors.push('solution-project-room.html: missing Project Room refinement stylesheet');
 
 for(const page of demoPages){const full=path.join(root,page);if(!fs.existsSync(full)){errors.push(`Missing demo page: ${page}`);continue}const html=fs.readFileSync(full,'utf8');if(!html.includes('system-ui.css'))errors.push(`${page}: missing AESOST System UI stylesheet`);checkLocalRefs(page,html)}
