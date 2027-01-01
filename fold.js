@@ -189,13 +189,22 @@ function openCard(card,animate){
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t=0;paint();play.click()}
 }
 const editor=window.createArtworkEditor({dialog,panel,flat,stageCanvas,refresh,stop,inputs,tab})
+window.attachExports({dialog,preview,stop,valid:editor.valid,source:()=>source,render:ctx=>{
+ const copy={...model}
+ draw(ctx,copy,1,+turn.value*pi/180)
+}})
 document.querySelectorAll('.models details').forEach(card=>{
  const sample=card.querySelector('.guide a[href="request.html"]')
  function syncSample(){
   const canvas=card.querySelector('canvas'),{size,paper,ink,finish}=canvas.spec
   sample.href='request.html#sample='+[+canvas.dataset.net,...size,paper,ink,finish].join(',')
  }
- if(sample){syncSample();sample.addEventListener('click',syncSample);card.querySelector('canvas').syncSample=syncSample}
+ if(sample){
+  sample.addEventListener('click',e=>{
+   const canvas=card.querySelector('canvas')
+   if(canvas.spec.art?.size){e.preventDefault();editor.transfer(canvas,'sample')}
+  })
+  syncSample();sample.addEventListener('click',syncSample);card.querySelector('canvas').syncSample=syncSample}
  const btn=document.createElement('button');btn.className='fold';btn.textContent='조립 모션';card.querySelector('.drawing').append(btn)
  const edit=document.createElement('button');edit.className='configure';edit.textContent='치수 · 소재 · 디자인 편집'
  card.querySelector('.drawing').after(edit)

@@ -35,7 +35,7 @@ onAuthStateChanged(auth,async user=>{
     if(gate)gate.hidden=true;
     if(app)app.hidden=false;
     const account=document.querySelector('[data-admin-account]');if(account)account.textContent=user.email||'관리자';
-    await import('./admin-business-dashboard.js?v=20260907-2');
+    await import('./admin-business-dashboard.js?v=20260907-2-9');
     await import('./admin-visitor-analytics.js?v=20260907-2');
   }catch(error){
     console.error('Admin bootstrap failed',error);

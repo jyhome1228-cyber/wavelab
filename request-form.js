@@ -1,5 +1,5 @@
 import { db } from './firebase-config.js';
-import { addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
+import { Bytes, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 
 const form=document.querySelector('[data-project-request]');
 const submitButton=document.querySelector('[data-submit]');
@@ -76,6 +76,7 @@ form?.addEventListener('submit',async(event)=>{
     return;
   }
 
+  if(!window.quoteFiles?.ready()){showNotice('첨부파일을 확인해 주세요.','error');return}
   const data={
     company:form.elements.company.value.trim().slice(0,120),
     name:form.elements.name.value.trim().slice(0,80),
@@ -93,13 +94,20 @@ form?.addEventListener('submit',async(event)=>{
 
   setLoading(true);
   try{
-    await addDoc(collection(db,'projectRequests'),data);
-    localStorage.removeItem(DRAFT_KEY);
+    // Project types can be plain labels or a typed print job with its original artwork.
+    const artwork=await window.quoteFiles.encode(Bytes)
+    if(artwork.length){
+      const idx=Math.max(0,projectTypes.findIndex(v=>v==='샘플제작'||v==='인쇄·양산'))
+      projectTypes[idx]={label:projectTypes[idx],artwork,version:1}
+    }
+    const receipt=await addDoc(collection(db,'projectRequests'),data);
+    window.quoteFiles.clear();
+    try{localStorage.removeItem(DRAFT_KEY)}catch{}
     form.reset();
     if(window.applyPackageSpec){document.querySelector("#quoteSpec").hidden=true;history.replaceState(null,"",location.pathname+location.search)}
     const emailRadio=form.querySelector('[name="contactMethod"][value="이메일"]');
     if(emailRadio)emailRadio.checked=true;
-    showNotice('문의가 정상적으로 접수되었습니다. 보내주신 내용을 검토한 후 연락드리겠습니다.','success');
+    showNotice('문의가 정상적으로 접수되었습니다. 접수번호 '+receipt.id+(artwork.length?' · 파일 '+artwork.length+'개':''),'success');
     notice?.scrollIntoView({behavior:'smooth',block:'center'});
   }catch(error){
     console.error('Project request submission failed',error);
@@ -112,3 +120,5 @@ form?.addEventListener('submit',async(event)=>{
 });
 
 window.addEventListener('online',()=>{if(notice?.classList.contains('error'))showNotice('인터넷 연결이 복구되었습니다. 내용을 확인한 뒤 다시 전송해 주세요.','success')});
+
+window.requestReady=true;

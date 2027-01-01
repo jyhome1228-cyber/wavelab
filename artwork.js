@@ -41,7 +41,7 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
  <small>입체나 전개도에서 면을 누르고 그림을 드래그하세요. 창과 재단선 바깥은 가려집니다.</small>
  </div>
  <button class="toQuote">이 사양으로 견적 문의</button>
- <small class="localOnly">제작 사양만 전달됩니다. 이미지는 이 화면에서만 사용하며 문의에 첨부되지 않습니다.</small>`)
+ <small class="localOnly">문의 화면에서 첨부할 파일을 확인하거나 뺄 수 있습니다.</small>`)
  const q=s=>shell.querySelector(s),modes=[...shell.querySelectorAll('.mode button')],art=q('.art'),face=q('.face'),file=q('[type=file]'),sliders=[...art.querySelectorAll('[type=range]')],buttons=[...art.querySelectorAll('button')],msg=q('.msg')
  const keys=['x','y','scale','rotation'],initial={x:50,y:50,scale:75,rotation:0}
  let src,serial=0,drag
@@ -88,7 +88,7 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
   const f=file.files[0];file.value='';if(!f)return
   const task=++serial,n=+face.value,owner=src
   if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>10485760){msg.textContent='10 MB 이하의 PNG, JPG, WebP 파일을 선택하세요.';return}
-  const url=URL.createObjectURL(f)
+  file.disabled=true;const url=URL.createObjectURL(f)
   try{
    msg.textContent='이미지를 읽고 있어요.'
    const img=new Image();img.src=url;await img.decode()
@@ -98,10 +98,10 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
    const image=layer(Math.max(1,Math.round(img.naturalWidth*factor)),Math.max(1,Math.round(img.naturalHeight*factor)))
    image.getContext('2d').drawImage(img,0,0,image.width,image.height)
    const prev=designs().get(n)
-   designs().set(n,{...initial,...Object.fromEntries(keys.map(k=>[k,prev?.[k]??initial[k]])),image,name:f.name,fx:layer(image.width,image.height),get shadow(){return this.dark??=tint(this.image,'#18102e99')},get highlight(){return this.lit??=tint(this.image,'#ffffffbb')},dark:null,lit:null})
+   designs().set(n,{...initial,...Object.fromEntries(keys.map(k=>[k,prev?.[k]??initial[k]])),file:f,image,name:f.name,fx:layer(image.width,image.height),get shadow(){return this.dark??=tint(this.image,'#18102e99')},get highlight(){return this.lit??=tint(this.image,'#ffffffbb')},dark:null,lit:null})
    stop();redraw()
   }catch{if(task===serial)msg.textContent='파일을 열 수 없어요. 4천만 화소 이하의 이미지로 다시 선택하세요.'}
-  finally{URL.revokeObjectURL(url)}
+  finally{file.disabled=false;URL.revokeObjectURL(url)}
  }
  sliders.forEach((el,i)=>el.oninput=()=>{if(active()){active()[keys[i]]=+el.value;stop();redraw()}})
  buttons[0].onclick=()=>{Object.assign(active(),{x:50,y:50});redraw()}
@@ -142,13 +142,28 @@ window.createArtworkEditor=({dialog,panel,flat,stageCanvas,refresh,stop,inputs,t
   }
   c.onlostpointercapture=()=>drag=null
  }
- q('.toQuote').onclick=()=>{
-  const invalid=inputs.find(el=>!el.validity.valid)
-  if(invalid){mode(0);invalid.reportValidity();return}
-  const {size,paper,ink,finish}=src.spec
-  const data=[+src.dataset.net,...size,paper,ink,finish]
-  location.assign('request.html#pack='+data.join(','))
+ function valid(){
+  const bad=inputs.find(el=>!el.validity.valid)
+  if(bad){mode(0);bad.reportValidity();return false}
+  if(file.disabled){msg.textContent='이미지를 적용한 뒤 다시 시도하세요.';return false}
+  return true
  }
- return {init,highlight}
+ async function transfer(canvas,kind){
+  const {size,paper,ink,finish,art}=canvas.spec
+  const data=[+canvas.dataset.net,...size,paper,ink,finish]
+  const files=Array.from(art||[],([n,d])=>({file:d.file,face:(n+1)+' '+nameFace(canvas.geometry,n),x:d.x,y:d.y,scale:d.scale,rotation:d.rotation}))
+  let query=''
+  if(files.length){
+   try{query='?art='+await artworkTransfer.save(files)}
+   catch{alert('이 브라우저에 파일을 임시 저장할 수 없습니다. 브라우저 저장 공간을 확인해 주세요.');return}
+  }
+  location.assign('request.html'+query+'#'+kind+'='+data.join(','))
+ }
+ q('.toQuote').onclick=async()=>{
+  if(!valid())return
+  const btn=q('.toQuote');btn.disabled=true
+  try{await transfer(src,'pack')}finally{btn.disabled=false}
+ }
+ return {init,highlight,valid,transfer}
 }
 })();

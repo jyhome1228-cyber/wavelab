@@ -71,3 +71,10 @@
 .assembly .work:has(.art:not([hidden])) .preview canvas{height:clamp(160px,24dvh,260px)}
 .assembly .customPanel .toQuote{padding:11px 0}
 }
+
+.assembly .downloads{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.catalog .assembly .downloads button{color:#5330ca;font-size:14px;padding:11px 3px;border:1px solid #c5baf7;background:#f6f4ff}
+.assembly .downloads span{grid-column:1/-1;color:#5030ae;font-size:13px}
+.assembly .downloads span:empty{display:none}
+.assembly .downloads button:disabled{opacity:.5;cursor:wait}
+@media(max-width:780px){.assembly .downloads{margin:6px 0 10px}.catalog .assembly .downloads button{padding:9px 2px}}

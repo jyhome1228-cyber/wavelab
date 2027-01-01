@@ -98,6 +98,7 @@ if([0,1,2,7,8,9,13,15,16,17,18,19,25].includes(i)){
 }
 canvas.geometry={cuts,holes,i,spec,layout,printed,unit,flatHits:[]};
 let pts=cuts.flat(),xs=pts.filter((_,j)=>!(j%2)),ys=pts.filter((_,j)=>j%2),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+ctx.scale(canvas.width/1200,canvas.height/900)
 ctx.save()
 ctx.fillStyle='#6246df';ctx.font='600 32px sans-serif';ctx.textAlign='center'
 ctx.fillText(spec.size.join(' × ')+' mm',600,59)
@@ -119,6 +120,7 @@ document.querySelectorAll('canvas[data-net]').forEach(c=>{
  c.defaults=sizes[+c.dataset.net]
  c.spec={size:[...c.defaults],paper:0,ink:1,finish:0}
  c.coat=window.packageSurface
+ c.renderPlan=target=>{target.dataset.net=c.dataset.net;target.coat=c.coat;target.spec=c.spec;net(target,+c.dataset.net)}
  c.ensureDrawing=(force=false)=>{
   if(!force&&c.width===1200&&c.geometry)return
   c.width=1200;c.height=900;net(c,+c.dataset.net)
